@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+contracts/lib
+contracts/out
+contracts/cache
+firmware
+wasm
+spec/vectors
+evidence/evidence.json
+docs/audit
+.github

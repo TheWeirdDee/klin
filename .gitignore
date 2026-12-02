@@ -1,0 +1,34 @@
+# planning and research (never public)
+KILN_PRD.md
+*PRD*.md
+research/
+notes/
+plans/
+# secrets
+.env
+.env.*
+!.env.example
+*.keystore
+keys/
+*.pem
+*.mnemonic
+# media (video goes on YouTube only)
+*.mp4
+*.mov
+*.webm
+*.mkv
+# build outputs
+node_modules/
+dist/
+build/
+firmware/build/
+firmware/sdkconfig
+firmware/managed_components/
+*.wasm
+wasm/out/
+data/
+coverage/
+playwright-report/
+cache/
+out/
+.pnpm-store/
