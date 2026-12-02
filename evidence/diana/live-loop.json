@@ -1,0 +1,93 @@
+{
+  "chain": "qorechain-diana",
+  "registry": "0x2f7a147e676c0b983e64bcde0a49d69b418eb81e",
+  "startedAt": "2026-12-02T18:58:18.543Z",
+  "steps": [
+    {
+      "at": "2026-12-02T18:58:19.324Z",
+      "name": "sign-in",
+      "address": "qor1z5w5hu682x52xgejck8dw536r3rqpv4d0elc4g",
+      "verified": "ML-DSA-87 key registered with proof of possession"
+    },
+    {
+      "at": "2026-12-02T18:58:19.804Z",
+      "name": "fleet signatures collected",
+      "fleet": "43c12d5060440f95",
+      "threshold": "2 of 3"
+    },
+    {
+      "at": "2026-12-02T18:58:25.817Z",
+      "name": "fleet created: confirmed",
+      "tx": "0x6ecba75795624672867288871026408988944b437c775ad4d3ea474abd2c4bdf",
+      "explorer": "https://explore.qore.network/tx/6ECBA75795624672867288871026408988944B437C775AD4D3EA474ABD2C4BDF"
+    },
+    {
+      "at": "2026-12-02T18:58:26.075Z",
+      "name": "artifact uploaded",
+      "project": "kiln-demo-sensor",
+      "version": "1",
+      "size": 572576,
+      "sha256": "235b5a8e777699a59bfaeaf786cfed8b6fe39bb2aa7b44ae9c0fae506fc823f5"
+    },
+    {
+      "at": "2026-12-02T18:58:32.177Z",
+      "name": "release proposed with approval 1 of 2: confirmed",
+      "tx": "0xd9163ecf97e9a1ae8c8c4b798d3bfae2f5751b7d401d300e9e5e71e0afed6757",
+      "explorer": "https://explore.qore.network/tx/D9163ECF97E9A1AE8C8C4B798D3BFAE2F5751B7D401D300E9E5E71E0AFED6757"
+    },
+    {
+      "at": "2026-12-02T18:58:35.607Z",
+      "name": "device verdict with 1 of 2 approvals",
+      "verdict": {
+        "code": "E_QUORUM",
+        "have": 1,
+        "need": 2
+      },
+      "expected": "E_QUORUM"
+    },
+    {
+      "at": "2026-12-02T18:58:41.709Z",
+      "name": "second approval recorded, release ready: confirmed",
+      "tx": "0xb094862b58ad51a4ff4cdae054b9c3445677469edd8d5f622ee3fb6aa335ba88",
+      "explorer": "https://explore.qore.network/tx/B094862B58AD51A4FF4CDAE054B9C3445677469EDD8D5F622EE3FB6AA335BA88"
+    },
+    {
+      "at": "2026-12-02T18:58:42.375Z",
+      "name": "device verdict with 2 of 2 approvals",
+      "verdict": {
+        "code": "OK",
+        "have": 2,
+        "need": 2
+      },
+      "expected": "OK",
+      "beaconData": [
+        "kiln/beacon/v1",
+        "chain: qorechain-diana",
+        "registry: 0x2f7a147e676c0b983e64bcde0a49d69b418eb81e",
+        "fleet: 43c12d5060440f95",
+        "name: Pond Sensors",
+        "set-version: 1",
+        "beacon-seq: 6",
+        "latest-counter: 1",
+        "revoked-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "paused: no",
+        "epoch: 1",
+        "registry-block: 11162473",
+        "issued: 1796237922",
+        "expires: 1796259522"
+      ]
+    },
+    {
+      "at": "2026-12-02T18:58:42.389Z",
+      "name": "artifact served and checked by the device",
+      "imageCheck": "OK",
+      "size": 572576
+    }
+  ],
+  "fleet": "43c12d5060440f95",
+  "fleetCreatedTx": "0x6ecba75795624672867288871026408988944b437c775ad4d3ea474abd2c4bdf",
+  "proposeTx": "0xd9163ecf97e9a1ae8c8c4b798d3bfae2f5751b7d401d300e9e5e71e0afed6757",
+  "readyTx": "0xb094862b58ad51a4ff4cdae054b9c3445677469edd8d5f622ee3fb6aa335ba88",
+  "finishedAt": "2026-12-02T18:58:42.390Z",
+  "ok": true
+}
