@@ -264,12 +264,15 @@ export function NewReleasePage() {
                   type="checkbox"
                   className="mt-1"
                   checked={seal}
+                  disabled
+                  aria-describedby="seal-help"
                   onChange={(e) => setSeal(e.target.checked)}
                 />
                 <span>
                   <span className="font-medium">Seal this image for enrolled devices only</span>
-                  <span className="block text-sm text-muted">
-                    Encrypted with the fleet's current device key. A removed or stolen device can't read it.
+                  <span id="seal-help" className="block text-sm text-muted">
+                    Not available in this build: sealed (encrypted) releases are designed but not implemented
+                    yet. Releases are published as plain images.
                   </span>
                 </span>
               </label>

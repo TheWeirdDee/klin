@@ -56,7 +56,7 @@ export function DevicesPage() {
             </LinkButton>
           }
         >
-          Enrol a device to get signed install receipts and sealed firmware.
+          Enrol a device to get signed install receipts.
         </Empty>
       )}
       {q.data && q.data.devices.length > 0 && (

@@ -147,7 +147,7 @@ function Tiles() {
 const FAQ: [string, string][] = [
   [
     "What does “2 of 3” protect against?",
-    "A leaked or stolen maintainer key can approve nothing on its own. Every release needs signatures from at least the quorum of different maintainers, over the exact image hash. The device checks that itself before it writes a byte, so a hijacked server or a malicious gateway can't make it install anything.",
+    "A leaked or stolen maintainer key can approve nothing on its own. Every release needs signatures from at least the quorum of different maintainers, over the exact image hash. The device checks that itself before it writes a byte, so a hijacked server or a malicious gateway can't make it install anything the quorum didn't approve. Kiln doesn't judge what is inside an image: if your maintainers approve a compromised build, devices install it, so each maintainer still has to check what they sign.",
   ],
   [
     "What hardware does it need?",
@@ -159,7 +159,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "How much do I have to trust the Kiln service?",
-    "For authenticity, not at all: it can't approve releases, change sets or forge receipts. It can delay updates or withhold newer fleet status until the status expires. For sealed (encrypted) releases it holds the fleet's epoch keys, so it can read those images. The beacon signing key is an online role that only proves freshness.",
+    "For authenticity, not at all: it can't approve releases, change sets or forge receipts. It can delay updates or withhold newer fleet status until the status expires. The beacon signing key is an online role that only proves freshness. Sealed (encrypted) releases are designed (the service would hold the fleet's epoch keys and could read those images) but are not in this build.",
   ],
   [
     "Where is the post-quantum part?",
@@ -168,6 +168,10 @@ const FAQ: [string, string][] = [
   [
     "Why QoreChain?",
     "It gives each maintainer key an on-chain home with proof of possession and a rotation rule, a precompile that verifies ML-DSA-87 in a contract, and a public, tamper-evident record of approvals, revocations and receipts. Without it you'd need your own registry and your own transparency log.",
+  ],
+  [
+    "Is this production-ready?",
+    "No. This is a testnet build and an emulator-tested prototype of the authorization layer. It has not run on a physical ESP32. The demo firmware does not enable ESP32 secure boot or flash encryption. One person holds all three demo maintainer keys. Sealed releases and on-device identity provisioning are not implemented yet. The contract went through two automated QCAI scans, which is not an independent security audit.",
   ],
   [
     "Can I verify it without trusting you?",
