@@ -6,7 +6,7 @@ export const dianaChain = (rpcUrls: string[], id = 9800) =>
   defineChain({ id, name: "QoreChain Diana", nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 }, rpcUrls: { default: { http: rpcUrls } } });
 
 export function makeClients(urls: string[], evmChainId = 9800): PublicClient[] {
-  return urls.map((u) => createPublicClient({ chain: dianaChain([u], evmChainId), transport: http(u, { timeout: 15000, retryCount: 1 }) }));
+  return urls.map((u) => createPublicClient({ chain: dianaChain([u], evmChainId), cacheTime: 0, transport: http(u, { timeout: 15000, retryCount: 1 }) }));
 }
 
 export interface FleetRecord { exists: boolean; name: string; setVersion: number; latestReadyCounter: number; paused: boolean; pauseSeq: number; epoch: number; deviceCount: number }
