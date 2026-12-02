@@ -54,5 +54,5 @@ table { border-collapse: collapse; }
 #page-title:focus { outline: none; }
 
 /* grid/flex children must be allowed to shrink so long hashes and signed text scroll inside their block instead of widening the page */
-.grid > *, .flex > * { min-width: 0; }
-.flex > button, .flex > svg { flex-shrink: 0; min-width: auto; }
+:where(.grid, .flex) > * { min-width: 0; }
+.flex > button, .flex > svg { flex-shrink: 0; }
