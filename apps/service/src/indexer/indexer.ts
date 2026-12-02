@@ -1,7 +1,7 @@
 // Reads KilnRegistry events from the deploy block and derives service tables from them (spec 16.3 `indexer/`).
 // Cursor in chain_cursor; the last 20 blocks are re-read on every poll (reorg safety); duplicates are ignored.
 // Signatures are recovered from transaction calldata, so the whole state can be rebuilt from the chain alone.
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { decodeFunctionData, parseEventLogs, type Hex, type Log } from "viem";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { fetchPqAccount, registryAbi } from "@kiln/chain";
@@ -22,6 +22,7 @@ import {
   relayJobs,
 } from "../db/schema.js";
 import type { ChainCtx } from "../chain/context.js";
+import { beaconKey, beaconKeyHash } from "../keys/derive.js";
 import type { SseHub } from "../sse/hub.js";
 
 const REORG_BLOCKS = 20n;
@@ -317,6 +318,9 @@ export class Indexer {
       old.length === members.length && old.every((m) => m.pubkey.length > 0)
         ? old.map((m) => m.pubkey)
         : await this.memberKeys(members, keyHashes);
+    // The beacon public key is not on chain (only its hash is). Re-derive it from the beacon seed so a database rebuilt
+    // from the chain alone can still hand devices the key their pinned set names; it is kept only if the hash matches.
+    const beaconPk = existing?.beaconPubkey ?? this.recoverBeaconPubkey(fleet, beacon);
     this.db
       .insert(sets)
       .values({
@@ -326,7 +330,7 @@ export class Indexer {
         data,
         dataSha256: bytes32(dataHash),
         beaconKeySha256: bytes32(beacon),
-        beaconPubkey: existing?.beaconPubkey ?? null,
+        beaconPubkey: beaconPk,
         tx,
         onchain: 1,
       })
@@ -337,6 +341,7 @@ export class Indexer {
           data,
           dataSha256: bytes32(dataHash),
           beaconKeySha256: bytes32(beacon),
+          beaconPubkey: beaconPk,
           tx,
           onchain: 1,
         },
@@ -359,6 +364,18 @@ export class Indexer {
         })
         .run();
     });
+  }
+
+  /** Beacon key for `fleet` whose SHA-256 equals the pinned `beaconHash`, from the seed's key generations; else null. */
+  private recoverBeaconPubkey(fleet: string, beaconHash: string): Buffer | null {
+    const want = beaconHash.replace(/^0x/, "").toLowerCase();
+    for (let g = 0; g < 8; g++) {
+      if (beaconKeyHash(this.ctx.cfg.KILN_BEACON_SEED_HEX, fleet, g) === want) {
+        return Buffer.from(beaconKey(this.ctx.cfg.KILN_BEACON_SEED_HEX, fleet, g).publicKey);
+      }
+    }
+    this.log.warn({ fleet }, "no beacon key generation matches the pinned beacon hash");
+    return null;
   }
 
   /** Recovers genesis / transition signatures from the transaction input so a re-index needs only the chain. */
@@ -709,9 +726,28 @@ export class Indexer {
         .run();
   }
 
+  /** Fills beacon public keys missing from sets indexed before keys were re-derived (see recoverBeaconPubkey). */
+  backfillBeaconKeys(): number {
+    const rows = this.db.select().from(sets).where(isNull(sets.beaconPubkey)).all();
+    let n = 0;
+    for (const r of rows) {
+      const pk = this.recoverBeaconPubkey(r.fleet, r.beaconKeySha256);
+      if (!pk) continue;
+      this.db
+        .update(sets)
+        .set({ beaconPubkey: pk })
+        .where(and(eq(sets.fleet, r.fleet), eq(sets.version, r.version)))
+        .run();
+      n++;
+    }
+    if (n) this.log.info({ sets: n }, "backfilled beacon public keys");
+    return n;
+  }
+
   start(): void {
     if (this.running) return;
     this.running = true;
+    this.backfillBeaconKeys();
     const loop = async () => {
       if (!this.running) return;
       try {
