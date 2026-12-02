@@ -49,7 +49,7 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
   const origin = new URL(s.cfg.KILN_PUBLIC_URL).origin;
   await app.register(cors, { origin: (o, cb) => cb(null, !o || o === origin || /^http:\/\/localhost:\d+$/.test(o)), credentials: true, methods: ["GET", "POST", "OPTIONS"] });
   await app.register(cookie);
-  await app.register(rateLimit, { max: 60, timeWindow: "1 minute", allowList: (req: FastifyRequest) => req.url === "/healthz" || s.cfg.KILN_RATE_ALLOWLIST.includes(req.ip) });
+  await app.register(rateLimit, { max: 300, timeWindow: "1 minute", allowList: (req: FastifyRequest) => req.url === "/healthz" || s.cfg.KILN_RATE_ALLOWLIST.includes(req.ip) });
   await app.register(multipart, { limits: { fileSize: 4 * 1024 * 1024 + 1, files: 1, fields: 4, parts: 6 } });
 
   app.addHook("onRequest", async (req, reply) => {
