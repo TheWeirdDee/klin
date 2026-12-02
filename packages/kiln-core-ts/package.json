@@ -10,7 +10,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "vectors": "tsx scripts/gen-vectors.ts"
+    "vectors": "tsx scripts/gen-vectors.ts",
+    "fixtures": "tsx scripts/gen-contract-fixtures.ts"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",

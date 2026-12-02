@@ -32,3 +32,4 @@ playwright-report/
 cache/
 out/
 .pnpm-store/
+contracts/lib/
