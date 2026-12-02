@@ -1,0 +1,1 @@
+{ "filter_paths": "lib|test", "exclude_dependencies": true, "fail_on": "high" }

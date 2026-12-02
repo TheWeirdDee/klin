@@ -53,7 +53,19 @@ const out = cases.map(({ id, statement }) => {
   const data = renderStatement(statement);
   const bytes = statementBytes(data);
   const inputs = JSON.parse(JSON.stringify(statement, (_, v) => (typeof v === "bigint" ? `u64:${v.toString()}` : v)));
-  return { id, type: statement.type, inputs, data, dataHex: toHex(bytes), sha256: sha256Hex(bytes) };
+  // `sol`: flat scalar inputs (numbers as decimal strings) so Foundry tests can read them with vm.parseJson*.
+  const sol: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(statement)) {
+    if (k === "type") continue;
+    if (k === "members") {
+      sol["addresses"] = (v as { address: string }[]).map((m) => m.address);
+      sol["keyHashes"] = (v as { keySha256: string }[]).map((m) => "0x" + m.keySha256);
+    } else if (typeof v === "bigint" || typeof v === "number") sol[k] = v.toString();
+    else if (typeof v === "string" && /^[0-9a-f]{64}$/.test(v)) sol[k] = "0x" + v;
+    else sol[k] = v;
+  }
+  sol["fleetHex"] = "0x" + (statement as { fleet: string }).fleet;
+  return { id, type: statement.type, inputs, sol, data, dataHex: "0x" + toHex(bytes), sha256: sha256Hex(bytes), sha256Hex: "0x" + sha256Hex(bytes) };
 });
 writeFileSync(new URL("../../../spec/vectors/statements-v1.json", import.meta.url), JSON.stringify({ version: 1, codes: CODES, cases: out }, null, 2) + "\n");
 
@@ -107,4 +119,7 @@ const invalid: { id: string; reason: string; data: string }[] = [
   { id: "beacon-u64-overflow", reason: "uint64 overflow", data: rep(goodBeacon, "beacon-seq: 12", "beacon-seq: 18446744073709551616") },
 ];
 writeFileSync(new URL("../../../spec/vectors/statements-invalid-v1.json", import.meta.url), JSON.stringify({ version: 1, cases: invalid.map((c) => ({ ...c, dataHex: toHex(new TextEncoder().encode(c.data)) })) }, null, 2) + "\n");
+// Line-oriented copies for the C host tests (no JSON parser needed): id<TAB>type<TAB>hex
+writeFileSync(new URL("../../../spec/vectors/statements-v1.tsv", import.meta.url), out.map((c) => `${c.id}\t${c.type}\t${c.dataHex.slice(2)}`).join("\n") + "\n");
+writeFileSync(new URL("../../../spec/vectors/statements-invalid-v1.tsv", import.meta.url), invalid.map((c) => `${c.id}\t-\t${toHex(new TextEncoder().encode(c.data))}`).join("\n") + "\n");
 console.log(`${out.length} valid, ${invalid.length} invalid cases`);

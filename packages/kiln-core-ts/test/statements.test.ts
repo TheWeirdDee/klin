@@ -23,7 +23,7 @@ describe("T-X01 statement vectors", () => {
     it(`renders ${c.id} byte-for-byte`, () => {
       const text = renderStatement(revive(c.inputs));
       expect(text).toBe(c.data);
-      expect(toHex(statementBytes(text))).toBe(c.dataHex);
+      expect("0x" + toHex(statementBytes(text))).toBe(c.dataHex);
       expect(sha256Hex(text)).toBe(c.sha256);
     });
     it(`parses ${c.id} back to the same text`, () => {
