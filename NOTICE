@@ -1,0 +1,7 @@
+Kiln
+Copyright 2026 the Kiln authors. Licensed under the Apache License, Version 2.0.
+
+Third-party code, fetched at build time and not stored in this repository unless noted:
+- mldsa-native (ML-DSA, Apache-2.0 / MIT / ISC), pinned commit, see scripts/fetch-crypto.sh
+- B-Con crypto-algorithms SHA-256 (public domain), patched at fetch
+- ESP-IDF (Apache-2.0), Foundry and forge-std (MIT / Apache-2.0)
