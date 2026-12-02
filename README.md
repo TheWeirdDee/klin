@@ -14,13 +14,13 @@ Category: Post-Quantum dApp, QoreChain Developer Fest. Licence: Apache-2.0. Netw
 | Part                                                                         | State                                                                                                       |
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Statement format, byte-exact vectors (TypeScript, C, Solidity agree)         | Done, `spec/`                                                                                               |
-| `KilnRegistry` contract, 47 Foundry tests incl. fuzz and invariants          | Done, runs against **test doubles** of the QoreChain precompiles                                            |
+| `KilnRegistry` contract, 44 Foundry tests incl. fuzz and invariants          | Done, runs against **test doubles** of the QoreChain precompiles                                            |
 | Service (relay, indexer, beacon signer, API, sign-in)                        | Done, 13 tests, runs against a local EVM                                                                    |
 | Device core in portable C (+ WASM build), host tests and fuzzers             | Done, 133 host assertions                                                                                   |
 | ESP32-C3 firmware in Espressif QEMU, real UART log                           | Done, `evidence/qemu/`                                                                                      |
 | Console (landing, `/try` virtual device, fleets, releases, verify, evidence) | Done, Playwright + axe pass                                                                                 |
 | Deployment to QoreChain diana, live loop                                     | Done: registry `0x2f7a147e676c0b983e64bcde0a49d69b418eb81e`, real hashes in `docs/EVIDENCE.md` rows 8 to 11 |
-| **QCAI audit**                                                               | **Not done.** No report exists, none is claimed                                                             |
+| **QCAI audit**                                                               | Stage 1 done (75/100, 5 findings, each answered in `docs/AUDIT.md`); Stage 2 not run yet                    |
 | Real ESP32 hardware run                                                      | Not done. Only QEMU emulation, labelled as such                                                             |
 | Public hosting, video, submission form                                       | Not done                                                                                                    |
 
@@ -62,7 +62,7 @@ logic, not QoreChain.
 
 ```sh
 pnpm test                                        # TypeScript: 180 + 8 + 3 + 13 tests
-cd contracts && forge test                       # 47 tests (unit, fuzz, invariant)
+cd contracts && forge test                       # 44 tests (unit, fuzz, invariant)
 make -C firmware/components/kiln_core/test       # C host tests
 firmware/components/kiln_core/test/run-fuzz.sh 60  # libFuzzer, needs clang
 pnpm --filter @kiln/console e2e                  # browser: six verdicts, axe, no overflow at 390px
