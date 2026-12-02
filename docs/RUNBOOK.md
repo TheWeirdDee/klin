@@ -12,6 +12,6 @@ These steps are **not done yet**. They need things only a person can provide.
 5. **Run the loop.** Create a fleet, propose a release, collect approvals, publish a beacon, install on a device. Record every
    transaction hash as it is produced, not afterwards.
 6. **Host.** Run the service behind TLS (a Caddy and Docker Compose file are not yet written), set `KILN_*` variables from
-   `apps/service/.env.example`, and keep the beacon signer key on a separate host.
+   the root `.env.example`, and keep the beacon signer key on a separate host.
 
 Service configuration is validated at startup (`apps/service/src/config.ts`); it refuses to start with missing or unsafe values.
