@@ -7,7 +7,7 @@ import { messagePqSignBytes, pqVerify } from "@qorechain/qoresign";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { parseStatement, renderStatement, toHex, CODES } from "@kiln/core";
 import type { Services } from "../app.js";
-import { actionSignatures, approvals, checkins, devices, fleets, receipts, releases, setMembers, setSignatures, sets } from "../db/schema.js";
+import { actionSignatures, approvals, beacons, checkins, devices, fleets, receipts, releases, setMembers, setSignatures, sets } from "../db/schema.js";
 import { ArtifactError, parseRange } from "../artifacts/store.js";
 import { b64Sig, HttpError, addr0x, jsonSafe, parse, FLEET_RE } from "./util.js";
 import { call, collect, fleetHex, hexSig } from "./actions.js";
@@ -70,6 +70,32 @@ export function registerDevices(app: FastifyInstance, s: Services): void {
       s.db.update(checkins).set({ offeredCounter: pick.counter }).where(and(eq(checkins.fleet, f.fleet), eq(checkins.device, device), eq(checkins.at, s.now()))).run();
     }
     return { sets: out, beacon: beacon ? { data: beacon.data, sig: b64(beacon.sig), revoked: beacon.revokedList } : null, offer };
+  });
+
+  // Offer-format data for any release that was proposed on chain (public: the signatures are on chain too). Used by /try.
+  const offerOf = (f: { fleet: string; setVersion: number }, r: typeof releases.$inferSelect) => {
+    const members = currentSet(s, f.fleet, r.setVersion).members;
+    const ap = s.db.select().from(approvals).where(and(eq(approvals.fleet, f.fleet), eq(approvals.counter, r.counter), eq(approvals.setVersion, r.setVersion))).all().filter((a) => a.state !== "refused");
+    return {
+      counter: r.counter, version: r.version, status: r.status, setVersion: r.setVersion, data: r.data,
+      approvals: ap.map((a) => ({ idx: a.memberIdx, address: a.address, sig: b64(a.mldsaSig) })).filter((a) => members.some((m) => m.idx === a.idx)),
+      download: { url: `${s.cfg.KILN_PUBLIC_URL.replace(/\/$/, "")}/v1/artifacts/${r.payloadSha256}`, size: r.payload === "sealed" ? r.imageSize + 44 : r.imageSize, payloadSha256: r.payloadSha256 },
+    };
+  };
+  app.get<{ Params: { fleet: string; counter: string } }>("/v1/fleets/:fleet/releases/:counter/offer", devLimit, async (req) => {
+    const f = onchainFleet(s, req.params.fleet);
+    const r = s.db.select().from(releases).where(and(eq(releases.fleet, f.fleet), eq(releases.counter, Number(req.params.counter)))).get();
+    if (!r || r.status === "draft") throw new HttpError(404, "RELEASE_NOT_FOUND", "No such release on chain.");
+    return offerOf(f, r);
+  });
+  app.get<{ Params: { fleet: string } }>("/v1/fleets/:fleet/releases", devLimit, async (req) => {
+    const f = onchainFleet(s, req.params.fleet);
+    return { releases: s.db.select().from(releases).where(and(eq(releases.fleet, f.fleet), ne(releases.status, "draft"))).orderBy(desc(releases.counter)).all().map((r) => offerOf(f, r)) };
+  });
+  app.get<{ Params: { fleet: string } }>("/v1/fleets/:fleet/beacons", devLimit, async (req) => {
+    const f = onchainFleet(s, req.params.fleet);
+    const rows = s.db.select().from(beacons).where(eq(beacons.fleet, f.fleet)).orderBy(desc(beacons.beaconSeq)).limit(20).all();
+    return { beacons: rows.map((b) => ({ seq: b.beaconSeq, data: b.data, sig: b64(b.sig), revoked: b.revokedList, issued: b.issued })) };
   });
 
   app.get<{ Params: { sha256: string } }>("/v1/artifacts/:sha256", devLimit, async (req, reply) => {

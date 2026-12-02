@@ -58,7 +58,7 @@ async function main() {
   mkdirSync(`${ROOT}evidence/qemu`, { recursive: true });
   const out = createWriteStream(`${ROOT}evidence/qemu/e2e-uart.log`);
   const q = spawn("./scripts/idf.sh", [`cd firmware && idf.py -B build qemu 2>&1`], { cwd: ROOT, env: { ...process.env, KILN_IDF_EXTRA: "--network host" } });
-  q.stdout.on("data", (b: Buffer) => { out.write(b); for (const line of b.toString().split(/\r?\n/)) if (line.trim()) { log.push(line); if (process.env["KILN_QEMU_ECHO"]) console.log(line); } });
+  (q.stdout as NodeJS.ReadableStream).on("data", (b: Buffer) => { out.write(b); for (const line of b.toString().split(/\r?\n/)) if (line.trim()) { log.push(line); if (process.env["KILN_QEMU_ECHO"]) console.log(line); } });
   let ok = false;
   try {
     await waitFor(/set=v1 quorum=2\/3 running=1\.4\.1 counter=1|genesis set v1 accepted/, 180000, "device boot and genesis");
@@ -77,7 +77,7 @@ async function main() {
   } finally {
     clearInterval(pump);
     q.kill("SIGINT");
-    spawn("docker", ["ps", "-q", "--filter", "ancestor=espressif/idf:v6.0.3"]).stdout.on("data", (b: Buffer) => { for (const id of b.toString().split(/\s+/).filter(Boolean)) spawn("docker", ["kill", id]); });
+    (spawn("docker", ["ps", "-q", "--filter", "ancestor=espressif/idf:v6.0.3"]).stdout as NodeJS.ReadableStream).on("data", (b: Buffer) => { for (const id of b.toString().split(/\s+/).filter(Boolean)) spawn("docker", ["kill", id]); });
     out.end();
     await app.close(); await h.stop();
   }

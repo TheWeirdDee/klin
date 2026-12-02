@@ -102,7 +102,13 @@ export class Harness {
     const log = pino({ level: process.env["KILN_TEST_LOG"] ?? "silent" });
     const hub = new SseHub();
     // TEST DOUBLE: the native-lane window manager (a local EVM has no window module)
-    const win: { last: unknown } = { last: { live: true, remainingTxs: 99n, remainingBlocks: 999n, remainingValue: 10n ** 18n, allowedTargets: [cfg.registry], nativeOnly: false }, async ensure() { return this.last; }, async open() {}, async refresh() { return this.last; } } as unknown as WindowManager;
+    class TestWindow {
+      last = { live: true, remainingTxs: 99n, remainingBlocks: 999n, remainingValue: 10n ** 18n, allowedTargets: [cfg.registry], nativeOnly: false };
+      async ensure() { return this.last; }
+      async open() {}
+      async refresh() { return this.last; }
+    }
+    const win = new TestWindow() as unknown as WindowManager;
     const relay = new RelayQueue(ctx, this.db.db, win, hub, log, () => Date.now());
     const indexer = new Indexer(ctx, this.db.db, hub, log, () => this.now);
     const beacon = new BeaconSigner(ctx, this.db.db, hub, log, () => this.now);
