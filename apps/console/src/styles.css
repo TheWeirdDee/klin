@@ -50,3 +50,5 @@ h1, h2, h3 { letter-spacing: -0.015em; line-height: 1.15; }
 .skel { background: var(--line); border-radius: 3px; animation: kiln-pulse 1.4s ease-in-out infinite; }
 .log-line { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 table { border-collapse: collapse; }
+
+#page-title:focus { outline: none; }
