@@ -112,6 +112,27 @@ importers:
         specifier: 2.21.55
         version: 2.21.55(typescript@5.7.2)(zod@3.24.1)
 
+  packages/kiln-cli:
+    dependencies:
+      '@kiln/chain':
+        specifier: workspace:*
+        version: link:../kiln-chain
+      '@kiln/core':
+        specifier: workspace:*
+        version: link:../kiln-core-ts
+      '@noble/hashes':
+        specifier: 2.4.0
+        version: 2.4.0
+      '@qorechain/qoresign':
+        specifier: 0.2.0
+        version: 0.2.0
+      '@qorechain/sdk':
+        specifier: 0.14.0
+        version: 0.14.0(viem@2.21.55(typescript@5.7.2)(zod@3.24.1))
+      '@scure/bip39':
+        specifier: 2.4.0
+        version: 2.4.0
+
   packages/kiln-core-ts:
     dependencies:
       '@noble/hashes':
