@@ -42,7 +42,7 @@ export function registerReads(app: FastifyInstance, s: Services): void {
     const rels = s.db.select().from(releases).where(eq(releases.fleet, f.fleet)).all();
     const devs = s.db.select().from(devices).where(eq(devices.fleet, f.fleet)).all();
     const byVersion: Record<string, number> = {};
-    for (const d of devs) if (d.runningVersion) byVersion[d.runningVersion] = (byVersion[d.runningVersion] ?? 0) + 1;
+    for (const d of devs) if (d.status === "enrolled" && d.runningVersion) byVersion[d.runningVersion] = (byVersion[d.runningVersion] ?? 0) + 1;
     return jsonSafe({
       fleet: f.fleet, name: f.name, state: f.state, setVersion: f.setVersion, threshold: f.threshold, paused: !!f.paused, pauseSeq: f.pauseSeq, epoch: f.epoch, createdTx: f.createdTx,
       createdLinks: f.createdTx ? txLinks(f.createdTx) : null,
