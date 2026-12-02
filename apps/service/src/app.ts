@@ -1,6 +1,7 @@
 import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyRequest } from "fastify";
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
+import { consoleHandler } from "./console-static.js";
 import rateLimit from "@fastify/rate-limit";
 import multipart from "@fastify/multipart";
 import type { Logger } from "pino";
@@ -97,9 +98,11 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
     }
   });
   app.setErrorHandler((err, _req, reply) => sendError(reply, err));
-  app.setNotFoundHandler((_req, reply) =>
-    reply.status(404).send({ error: { code: "NOT_FOUND", message: "No such route." } }),
-  );
+  const serveConsole = s.cfg.KILN_CONSOLE_DIR ? consoleHandler(s.cfg.KILN_CONSOLE_DIR) : undefined;
+  app.setNotFoundHandler((req, reply) => {
+    if (serveConsole?.(req, reply)) return reply;
+    return reply.status(404).send({ error: { code: "NOT_FOUND", message: "No such route." } });
+  });
 
   registerAuth(app, s);
   registerReads(app, s);

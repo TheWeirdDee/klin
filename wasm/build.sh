@@ -7,7 +7,9 @@ cd "$(dirname "$0")/.."
 OUT="${1:-wasm/out}"
 IMAGE="emscripten/emsdk:3.1.74"
 mkdir -p "$OUT"
-docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -w /src "$IMAGE" emcc \
+# Inside the pinned emsdk image (deploy/Dockerfile wasm stage) emcc is on PATH; elsewhere run it through that image.
+if [ "${KILN_EMCC_DIRECT:-0}" = 1 ]; then EMCC=(emcc); else EMCC=(docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -w /src "$IMAGE" emcc); fi
+"${EMCC[@]}" \
   -Oz -std=c99 -DKILN_VERIFY_ONLY=1 \
   -Ifirmware/components/kiln_core/include -Ifirmware/components/kiln_crypto/include -Ifirmware/components/kiln_crypto \
   -Ithird_party/mldsa-native/mldsa -Ithird_party/crypto-algorithms \

@@ -52,6 +52,8 @@ export const ConfigSchema = z.object({
         .filter(Boolean),
     ),
   KILN_EVIDENCE_PATH: z.string().optional(),
+  /** Built console directory (apps/console/dist); when set, the service also serves the console. */
+  KILN_CONSOLE_DIR: z.string().optional(),
   KILN_DISABLE_BACKGROUND: z.enum(["0", "1"]).default("0"),
 });
 export type Config = z.infer<typeof ConfigSchema> & { registry: `0x${string}` };
