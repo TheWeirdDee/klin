@@ -6,7 +6,9 @@ import { router } from "./router";
 import { WalletProvider } from "./qorex";
 import "./styles.css";
 
-const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 5000, refetchOnWindowFocus: false } } });
+const qc = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 5000, refetchOnWindowFocus: false } },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

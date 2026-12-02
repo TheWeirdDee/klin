@@ -4,8 +4,14 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "bin": { "kiln": "./src/bin.ts" },
-  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run", "kiln": "tsx src/bin.ts" },
+  "bin": {
+    "kiln": "./src/bin.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "kiln": "tsx src/bin.ts"
+  },
   "dependencies": {
     "@kiln/chain": "workspace:*",
     "@kiln/core": "workspace:*",

@@ -11,7 +11,18 @@ async function fleetId(): Promise<string> {
 
 async function paths(): Promise<[string, string][]> {
   const f = await fleetId();
-  return [["landing", "/"], ["try", "/try"], ["fleets", "/fleets"], ["fleet", `/f/${f}`], ["releases", `/f/${f}/releases`], ["release", `/f/${f}/releases/3`], ["maintainers", `/f/${f}/maintainers`], ["verify", "/verify"], ["evidence", "/evidence"], ["not found", "/nope"]];
+  return [
+    ["landing", "/"],
+    ["try", "/try"],
+    ["fleets", "/fleets"],
+    ["fleet", `/f/${f}`],
+    ["releases", `/f/${f}/releases`],
+    ["release", `/f/${f}/releases/3`],
+    ["maintainers", `/f/${f}/maintainers`],
+    ["verify", "/verify"],
+    ["evidence", "/evidence"],
+    ["not found", "/nope"],
+  ];
 }
 
 // The live pages hold an SSE stream open, so "networkidle" never fires; wait for the page's own loaded state instead.
@@ -27,7 +38,14 @@ test("the six /try scenarios give the verdicts the protocol requires", async ({ 
   page.on("pageerror", (e) => errors.push(String(e)));
   await settle(page, "/try");
   await page.waitForTimeout(1500);
-  const buttons = ["Install with only one maintainer's signature", "Install a copy with one byte changed", "Install the approved release", "Install an older release", "Install a revoked release", "Replay an old fleet status"];
+  const buttons = [
+    "Install with only one maintainer's signature",
+    "Install a copy with one byte changed",
+    "Install the approved release",
+    "Install an older release",
+    "Install a revoked release",
+    "Replay an old fleet status",
+  ];
   for (const b of buttons) {
     const btn = page.getByRole("button", { name: b });
     await expect(btn).toBeEnabled({ timeout: 30_000 });
@@ -35,7 +53,8 @@ test("the six /try scenarios give the verdicts the protocol requires", async ({ 
     await page.waitForTimeout(1200);
   }
   const log = (await page.locator("ol li .mono").allTextContents()).join("\n");
-  for (const code of ["E_QUORUM", "E_HASH", "E_ROLLBACK", "E_REVOKED", "E_BEACON_REPLAY"]) expect(log, code).toContain(code);
+  for (const code of ["E_QUORUM", "E_HASH", "E_ROLLBACK", "E_REVOKED", "E_BEACON_REPLAY"])
+    expect(log, code).toContain(code);
   expect(log).toMatch(/INSTALLED/i);
   expect(errors).toEqual([]);
 });
@@ -44,11 +63,15 @@ test("no horizontal scrolling at 390px and no console errors", async ({ browser 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   const errors: string[] = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   page.on("pageerror", (e) => errors.push(String(e)));
   for (const [name, path] of await paths()) {
     await settle(page, path);
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(over, `${name} overflows by ${over}px`).toBeLessThanOrEqual(0);
   }
   expect(errors).toEqual([]);
@@ -61,9 +84,20 @@ for (const scheme of ["light", "dark"] as const) {
     const page = await ctx.newPage();
     for (const [name, path] of await paths()) {
       await settle(page, path);
-      const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      const res = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
       const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(", ")}`), `${name} (${scheme})`).toEqual([]);
+      expect(
+        bad.map(
+          (v) =>
+            `${v.id}: ${v.nodes
+              .slice(0, 2)
+              .map((n) => n.target.join(" "))
+              .join(", ")}`,
+        ),
+        `${name} (${scheme})`,
+      ).toEqual([]);
     }
     await ctx.close();
   });

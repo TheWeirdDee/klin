@@ -48,10 +48,27 @@ let failed = false;
 for (const url of NODES) {
   const chainId = parseInt(await rpc(url, "eth_chainId", []), 16);
   const block = parseInt(await rpc(url, "eth_blockNumber", []), 16);
-  const valid = await rpc(url, "eth_call", [{ to: PQC_VERIFY, data: encodeCall(publicKey, sig, msg) }, "latest"]);
-  const bad = await rpc(url, "eth_call", [{ to: PQC_VERIFY, data: encodeCall(publicKey, sig, tampered) }, "latest"]);
+  const valid = await rpc(url, "eth_call", [
+    { to: PQC_VERIFY, data: encodeCall(publicKey, sig, msg) },
+    "latest",
+  ]);
+  const bad = await rpc(url, "eth_call", [
+    { to: PQC_VERIFY, data: encodeCall(publicKey, sig, tampered) },
+    "latest",
+  ]);
   const ok = chainId === 9800 && BigInt(valid) === 1n && BigInt(bad) === 0n && valid.length === 66;
   failed ||= !ok;
-  console.log(JSON.stringify({ node: url, chainId, block, pk: publicKey.length, sig: sig.length, valid, tampered: bad, ok }));
+  console.log(
+    JSON.stringify({
+      node: url,
+      chainId,
+      block,
+      pk: publicKey.length,
+      sig: sig.length,
+      valid,
+      tampered: bad,
+      ok,
+    }),
+  );
 }
 process.exit(failed ? 1 : 0);

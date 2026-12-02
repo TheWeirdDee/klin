@@ -3,9 +3,29 @@
 import { fromHex } from "./statements.js";
 
 export const CODE_BY_NUMBER = [
-  "OK", "E_PARSE", "E_DOMAIN", "E_TARGET", "E_SET_VERSION", "E_SET_CHAIN", "E_GENESIS", "E_BEACON_SIG", "E_BEACON_REPLAY",
-  "E_BEACON_EXPIRED", "E_PAUSED", "E_ROLLBACK", "E_NOT_LATEST", "E_REVOKED", "E_QUORUM", "E_SIGNER", "E_SEAL_NO_KEY",
-  "E_SIZE", "E_HASH", "E_NET", "E_FLASH", "E_SELFTEST", "E_RECEIPT_INVALID",
+  "OK",
+  "E_PARSE",
+  "E_DOMAIN",
+  "E_TARGET",
+  "E_SET_VERSION",
+  "E_SET_CHAIN",
+  "E_GENESIS",
+  "E_BEACON_SIG",
+  "E_BEACON_REPLAY",
+  "E_BEACON_EXPIRED",
+  "E_PAUSED",
+  "E_ROLLBACK",
+  "E_NOT_LATEST",
+  "E_REVOKED",
+  "E_QUORUM",
+  "E_SIGNER",
+  "E_SEAL_NO_KEY",
+  "E_SIZE",
+  "E_HASH",
+  "E_NET",
+  "E_FLASH",
+  "E_SELFTEST",
+  "E_RECEIPT_INVALID",
 ] as const;
 export type DeviceCode = (typeof CODE_BY_NUMBER)[number];
 
@@ -15,7 +35,16 @@ export interface KilnCoreModule {
   _kw_free(p: number): void;
   _kw_reset(chain: number, registry: number, fleet: number, genesis: number): void;
   _kw_load_genesis(d: number, l: number, pks: number, bpk: number, sigs: number, n: number): number;
-  _kw_apply_set(d: number, l: number, pks: number, bpk: number, os: number, no: number, ns: number, nn: number): number;
+  _kw_apply_set(
+    d: number,
+    l: number,
+    pks: number,
+    bpk: number,
+    os: number,
+    no: number,
+    ns: number,
+    nn: number,
+  ): number;
   _kw_verify_beacon(d: number, l: number, sig: number, revoked: number, now: number): number;
   _kw_accept_release(d: number, l: number, sigs: number, n: number, now: number): number;
   _kw_last_have(): number;
@@ -30,9 +59,21 @@ export interface KilnCoreModule {
 }
 export type KilnCoreFactory = () => Promise<KilnCoreModule>;
 
-export interface IndexedSig { idx: number; sig: Uint8Array }
-export interface DeviceConfig { chain: string; registry: string; fleet: string; genesisSha256: string }
-export interface Verdict { code: DeviceCode; have?: number; need?: number }
+export interface IndexedSig {
+  idx: number;
+  sig: Uint8Array;
+}
+export interface DeviceConfig {
+  chain: string;
+  registry: string;
+  fleet: string;
+  genesisSha256: string;
+}
+export interface Verdict {
+  code: DeviceCode;
+  have?: number;
+  need?: number;
+}
 
 const enc = new TextEncoder();
 const PK = 2592;
@@ -81,32 +122,67 @@ export class KilnDevice {
   }
 
   reset(cfg: DeviceConfig): void {
-    const a = [this.str(cfg.chain), this.put(fromHex(cfg.registry.replace(/^0x/, ""))), this.put(fromHex(cfg.fleet)), this.put(fromHex(cfg.genesisSha256))];
+    const a = [
+      this.str(cfg.chain),
+      this.put(fromHex(cfg.registry.replace(/^0x/, ""))),
+      this.put(fromHex(cfg.fleet)),
+      this.put(fromHex(cfg.genesisSha256)),
+    ];
     this.with(a, () => this.m._kw_reset(a[0]!, a[1]!, a[2]!, a[3]!));
   }
 
-  loadGenesis(data: Uint8Array, memberKeys: Uint8Array[], beaconKey: Uint8Array, sigs: IndexedSig[]): DeviceCode {
-    const a = [this.put(data), this.put(this.flatKeys(memberKeys)), this.put(beaconKey), this.put(this.sigBlob(sigs))];
-    return this.with(a, () => this.code(this.m._kw_load_genesis(a[0]!, data.length, a[1]!, a[2]!, a[3]!, sigs.length)));
+  loadGenesis(
+    data: Uint8Array,
+    memberKeys: Uint8Array[],
+    beaconKey: Uint8Array,
+    sigs: IndexedSig[],
+  ): DeviceCode {
+    const a = [
+      this.put(data),
+      this.put(this.flatKeys(memberKeys)),
+      this.put(beaconKey),
+      this.put(this.sigBlob(sigs)),
+    ];
+    return this.with(a, () =>
+      this.code(this.m._kw_load_genesis(a[0]!, data.length, a[1]!, a[2]!, a[3]!, sigs.length)),
+    );
   }
 
-  applySet(data: Uint8Array, memberKeys: Uint8Array[], beaconKey: Uint8Array, oldSigs: IndexedSig[], newSigs: IndexedSig[]): DeviceCode {
-    const a = [this.put(data), this.put(this.flatKeys(memberKeys)), this.put(beaconKey), this.put(this.sigBlob(oldSigs)), this.put(this.sigBlob(newSigs))];
+  applySet(
+    data: Uint8Array,
+    memberKeys: Uint8Array[],
+    beaconKey: Uint8Array,
+    oldSigs: IndexedSig[],
+    newSigs: IndexedSig[],
+  ): DeviceCode {
+    const a = [
+      this.put(data),
+      this.put(this.flatKeys(memberKeys)),
+      this.put(beaconKey),
+      this.put(this.sigBlob(oldSigs)),
+      this.put(this.sigBlob(newSigs)),
+    ];
     return this.with(a, () =>
-      this.code(this.m._kw_apply_set(a[0]!, data.length, a[1]!, a[2]!, a[3]!, oldSigs.length, a[4]!, newSigs.length)),
+      this.code(
+        this.m._kw_apply_set(a[0]!, data.length, a[1]!, a[2]!, a[3]!, oldSigs.length, a[4]!, newSigs.length),
+      ),
     );
   }
 
   verifyBeacon(data: Uint8Array, sig: Uint8Array, revoked: string, nowSeconds: number): DeviceCode {
     const a = [this.put(data), this.put(sig), this.str(revoked)];
-    return this.with(a, () => this.code(this.m._kw_verify_beacon(a[0]!, data.length, a[1]!, a[2]!, nowSeconds)));
+    return this.with(a, () =>
+      this.code(this.m._kw_verify_beacon(a[0]!, data.length, a[1]!, a[2]!, nowSeconds)),
+    );
   }
 
   acceptRelease(data: Uint8Array, sigs: IndexedSig[], nowSeconds: number): Verdict {
     const a = [this.put(data), this.put(this.sigBlob(sigs))];
     return this.with(a, () => {
       const code = this.code(this.m._kw_accept_release(a[0]!, data.length, a[1]!, sigs.length, nowSeconds));
-      return code === "E_QUORUM" || code === "OK" ? { code, have: this.m._kw_last_have(), need: this.m._kw_last_need() } : { code };
+      return code === "E_QUORUM" || code === "OK"
+        ? { code, have: this.m._kw_last_have(), need: this.m._kw_last_need() }
+        : { code };
     });
   }
 
@@ -145,7 +221,10 @@ export class KilnDevice {
 
   verifyStatementSig(chain: string, data: Uint8Array, sig: Uint8Array, pk: Uint8Array): boolean {
     const a = [this.str(chain), this.put(data), this.put(sig), this.put(pk)];
-    return this.with(a, () => this.m._kw_verify_statement_sig(a[0]!, a[1]!, data.length, a[2]!, sig.length, a[3]!) === 1);
+    return this.with(
+      a,
+      () => this.m._kw_verify_statement_sig(a[0]!, a[1]!, data.length, a[2]!, sig.length, a[3]!) === 1,
+    );
   }
 
   /** Statement type if `data` is a canonical Kiln statement, otherwise null. */

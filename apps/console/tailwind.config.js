@@ -5,8 +5,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: "var(--bg)", panel: "var(--panel)", raised: "var(--raised)", ink: "var(--ink)", muted: "var(--muted)", line: "var(--line)",
-        accent: "var(--accent)", "accent-ink": "var(--accent-ink)", ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)",
+        bg: "var(--bg)",
+        panel: "var(--panel)",
+        raised: "var(--raised)",
+        ink: "var(--ink)",
+        muted: "var(--muted)",
+        line: "var(--line)",
+        accent: "var(--accent)",
+        "accent-ink": "var(--accent-ink)",
+        ok: "var(--ok)",
+        warn: "var(--warn)",
+        bad: "var(--bad)",
       },
       fontFamily: { sans: ["var(--font-sans)"], mono: ["var(--font-mono)"] },
       borderRadius: { DEFAULT: "4px", md: "6px" },

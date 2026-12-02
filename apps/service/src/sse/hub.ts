@@ -1,5 +1,10 @@
 // In-process pub/sub for server-sent events, per fleet.
-export interface SseEvent { id: number; fleet: string | null; kind: string; data: unknown }
+export interface SseEvent {
+  id: number;
+  fleet: string | null;
+  kind: string;
+  data: unknown;
+}
 type Listener = (e: SseEvent) => void;
 
 export class SseHub {
@@ -25,4 +30,5 @@ export class SseHub {
     return n;
   }
 }
-export const sseFrame = (e: SseEvent): string => `id: ${e.id}\nevent: ${e.kind}\ndata: ${JSON.stringify(e.data, (_, v) => (typeof v === "bigint" ? v.toString() : v))}\n\n`;
+export const sseFrame = (e: SseEvent): string =>
+  `id: ${e.id}\nevent: ${e.kind}\ndata: ${JSON.stringify(e.data, (_, v) => (typeof v === "bigint" ? v.toString() : v))}\n\n`;

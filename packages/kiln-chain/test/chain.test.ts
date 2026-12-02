@@ -1,6 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { encodeErrorResult } from "viem";
-import { registryAbi, explainRevert, windowMaxValueUqor, weiToUqorRoundUp, needsNewWindow, txLinks, RestPool } from "../src/index.js";
+import {
+  registryAbi,
+  explainRevert,
+  windowMaxValueUqor,
+  weiToUqorRoundUp,
+  needsNewWindow,
+  txLinks,
+  RestPool,
+} from "../src/index.js";
 
 describe("window sizing math", () => {
   it("rounds wei to uqor upwards", () => {
@@ -29,8 +37,15 @@ describe("revert explanations use the product copy", () => {
   const wrap = (data: `0x${string}`) => Object.assign(new Error("execution reverted"), { cause: { data } });
   it("decodes QuorumNotMet and KeyDrift", () => {
     const q = encodeErrorResult({ abi: registryAbi, errorName: "QuorumNotMet", args: [1, 2] });
-    expect(explainRevert(wrap(q))).toMatchObject({ code: "QuorumNotMet", message: "Needs 2 maintainer signatures; got 1." });
-    const d = encodeErrorResult({ abi: registryAbi, errorName: "KeyDrift", args: ["0x1111111111111111111111111111111111111111"] });
+    expect(explainRevert(wrap(q))).toMatchObject({
+      code: "QuorumNotMet",
+      message: "Needs 2 maintainer signatures; got 1.",
+    });
+    const d = encodeErrorResult({
+      abi: registryAbi,
+      errorName: "KeyDrift",
+      args: ["0x1111111111111111111111111111111111111111"],
+    });
     expect(explainRevert(wrap(d)).message).toContain("Key changed on QoreChain");
   });
   it("decodes library errors merged into the ABI", () => {
@@ -60,7 +75,9 @@ describe("links and REST pool", () => {
     expect(await pool.get("/x")).toEqual({ ok: 1 });
     expect(calls).toEqual(["https://a.test/x", "https://b.test/x"]);
     calls.length = 0;
-    await expect(new RestPool(["https://b.test", "https://c.test"], 1000, f).get("/missing")).rejects.toMatchObject({ status: 404 });
+    await expect(
+      new RestPool(["https://b.test", "https://c.test"], 1000, f).get("/missing"),
+    ).rejects.toMatchObject({ status: 404 });
     expect(calls).toEqual(["https://b.test/missing"]);
   });
 });

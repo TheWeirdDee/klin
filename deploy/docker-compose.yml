@@ -4,13 +4,13 @@ services:
     restart: unless-stopped
     volumes:
       - kiln-data:/data
-      - ./kiln.env:/run/secrets/kiln.env:ro   # the .env from your machine, with KILN_PUBLIC_URL set to https://your-domain
+      - ./kiln.env:/run/secrets/kiln.env:ro # the .env from your machine, with KILN_PUBLIC_URL set to https://your-domain
   caddy:
     image: caddy:2
     restart: unless-stopped
     ports: ["80:80", "443:443"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../apps/console/dist:/srv/console:ro   # build first: pnpm --filter @kiln/console build
+      - ../apps/console/dist:/srv/console:ro # build first: pnpm --filter @kiln/console build
       - caddy-data:/data
 volumes: { kiln-data: {}, caddy-data: {} }

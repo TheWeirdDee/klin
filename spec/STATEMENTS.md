@@ -130,6 +130,7 @@ Revoked list text: the revoked counters sorted ascending, each as a decimal, joi
 ### 14.7 Verification algorithms (device; the contract applies the on-chain subset)
 
 `VerifyQuorum(statementData, sigs[], set)`:
+
 1. For each `(memberIndex, sig)`: reject if `memberIndex` ≥ n or already seen; build `M`; `ML-DSA-87.Verify(pk[memberIndex], M, sig, ctx="")`; count valid.
 2. Return `count ≥ set.threshold`.
 
@@ -161,11 +162,11 @@ payload = header || nonce || ct || tag
 
 ### 14.10 Libraries and parameters
 
-| Use | Library | Notes |
-|---|---|---|
-| ML-DSA-87 on device/WASM | `pq-code-package/mldsa-native` (C90, Apache-2.0 OR ISC OR MIT, CBMC proofs, used by liboqs and AWS-LC) | Pin a commit; build with ML-DSA-87 parameter set only; pure ML-DSA with context; measure stack/heap (V-14) |
-| ML-KEM-1024 on device | `pq-code-package/mlkem-native` | Decapsulation only on device; pin commit (V-15) |
-| secp256k1 on device | `bitcoin-core/secp256k1` | RFC 6979 deterministic, low-S output; pin tag (V-16) |
-| SHA-256, HKDF, AES-GCM, X25519 | mbedTLS (ESP-IDF) | Hardware SHA/AES where available |
-| TypeScript ML-DSA/QoreSign | `@qorechain/qoresign` 0.2.0, `@noble/post-quantum` (test vectors only) | |
-| Sealing | `@qorechain/qoreseal` 0.1.0 (V-09) | |
+| Use                            | Library                                                                                                | Notes                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| ML-DSA-87 on device/WASM       | `pq-code-package/mldsa-native` (C90, Apache-2.0 OR ISC OR MIT, CBMC proofs, used by liboqs and AWS-LC) | Pin a commit; build with ML-DSA-87 parameter set only; pure ML-DSA with context; measure stack/heap (V-14) |
+| ML-KEM-1024 on device          | `pq-code-package/mlkem-native`                                                                         | Decapsulation only on device; pin commit (V-15)                                                            |
+| secp256k1 on device            | `bitcoin-core/secp256k1`                                                                               | RFC 6979 deterministic, low-S output; pin tag (V-16)                                                       |
+| SHA-256, HKDF, AES-GCM, X25519 | mbedTLS (ESP-IDF)                                                                                      | Hardware SHA/AES where available                                                                           |
+| TypeScript ML-DSA/QoreSign     | `@qorechain/qoresign` 0.2.0, `@noble/post-quantum` (test vectors only)                                 |                                                                                                            |
+| Sealing                        | `@qorechain/qoreseal` 0.1.0 (V-09)                                                                     |                                                                                                            |

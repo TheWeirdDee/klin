@@ -23,7 +23,11 @@ describe("keystore", () => {
 
 describe("verify", () => {
   it("rejects text that is not a Kiln statement", async () => {
-    const v = await runVerify("hello world", { chain: "qorechain-diana", rest: "http://127.0.0.1:1", online: false });
+    const v = await runVerify("hello world", {
+      chain: "qorechain-diana",
+      rest: "http://127.0.0.1:1",
+      online: false,
+    });
     expect(v.ok).toBe(false);
   });
 });

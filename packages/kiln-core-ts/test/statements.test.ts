@@ -2,22 +2,45 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { messagePqSignBytes } from "@qorechain/qoresign";
 import {
-  renderStatement, parseStatement, signedMessage, sha256Hex, statementBytes, StatementError, toHex, revokedListText,
-  parseEspImage, ImageError, type Statement,
+  renderStatement,
+  parseStatement,
+  signedMessage,
+  sha256Hex,
+  statementBytes,
+  StatementError,
+  toHex,
+  revokedListText,
+  parseEspImage,
+  ImageError,
+  type Statement,
 } from "../src/index.js";
 
-const load = (f: string) => JSON.parse(readFileSync(new URL(`../../../spec/vectors/${f}`, import.meta.url), "utf8"));
+const load = (f: string) =>
+  JSON.parse(readFileSync(new URL(`../../../spec/vectors/${f}`, import.meta.url), "utf8"));
 const valid = load("statements-v1.json");
 const invalid = load("statements-invalid-v1.json");
 
 const revive = (inputs: Record<string, unknown>): Statement =>
-  JSON.parse(JSON.stringify(inputs), (_, v) => (typeof v === "string" && v.startsWith("u64:") ? BigInt(v.slice(4)) : v));
+  JSON.parse(JSON.stringify(inputs), (_, v) =>
+    typeof v === "string" && v.startsWith("u64:") ? BigInt(v.slice(4)) : v,
+  );
 
 describe("T-X01 statement vectors", () => {
   it("has at least 40 valid cases covering every statement type", () => {
     expect(valid.cases.length).toBeGreaterThanOrEqual(40);
     const types = new Set(valid.cases.map((c: { type: string }) => c.type));
-    expect(types).toEqual(new Set(["fleet-set", "release", "revoke", "pause", "device-enroll", "device-remove", "install", "beacon"]));
+    expect(types).toEqual(
+      new Set([
+        "fleet-set",
+        "release",
+        "revoke",
+        "pause",
+        "device-enroll",
+        "device-remove",
+        "install",
+        "beacon",
+      ]),
+    );
   });
   for (const c of valid.cases) {
     it(`renders ${c.id} byte-for-byte`, () => {
@@ -40,22 +63,48 @@ describe("T-X01 statement vectors", () => {
     const a = valid.cases.find((c: { id: string }) => c.id === "release-plain-diana");
     const b = valid.cases.find((c: { id: string }) => c.id === "release-plain-vladi");
     expect(a.data).not.toBe(b.data);
-    expect(toHex(signedMessage("qorechain-diana", a.data))).not.toBe(toHex(signedMessage("qorechain-vladi", a.data)));
+    expect(toHex(signedMessage("qorechain-diana", a.data))).not.toBe(
+      toHex(signedMessage("qorechain-vladi", a.data)),
+    );
   });
 });
 
 describe("hand-written golden statement", () => {
   it("matches the specification text exactly", () => {
     const golden = [
-      "kiln/release/v1", "chain: qorechain-diana", `registry: 0x${"ab".repeat(20)}`, "fleet: 0123456789abcdef",
-      "name: Pond Sensors", "set-version: 1", "summary: approve kiln-demo-sensor 1.4.2 (counter 7) for Pond Sensors",
-      "project: kiln-demo-sensor", "version: 1.4.2", "counter: 7", "target: esp32c3", `image-sha256: ${"11".repeat(32)}`,
-      "image-size: 812345", "payload: plain", `payload-sha256: ${"11".repeat(32)}`, "epoch: 0",
+      "kiln/release/v1",
+      "chain: qorechain-diana",
+      `registry: 0x${"ab".repeat(20)}`,
+      "fleet: 0123456789abcdef",
+      "name: Pond Sensors",
+      "set-version: 1",
+      "summary: approve kiln-demo-sensor 1.4.2 (counter 7) for Pond Sensors",
+      "project: kiln-demo-sensor",
+      "version: 1.4.2",
+      "counter: 7",
+      "target: esp32c3",
+      `image-sha256: ${"11".repeat(32)}`,
+      "image-size: 812345",
+      "payload: plain",
+      `payload-sha256: ${"11".repeat(32)}`,
+      "epoch: 0",
     ].join("\n");
     const text = renderStatement({
-      type: "release", chain: "qorechain-diana", registry: `0x${"ab".repeat(20)}`, fleet: "0123456789abcdef", name: "Pond Sensors",
-      setVersion: 1, project: "kiln-demo-sensor", version: "1.4.2", counter: 7, target: "esp32c3", imageSha256: "11".repeat(32),
-      imageSize: 812345, payload: "plain", payloadSha256: "11".repeat(32), epoch: 0,
+      type: "release",
+      chain: "qorechain-diana",
+      registry: `0x${"ab".repeat(20)}`,
+      fleet: "0123456789abcdef",
+      name: "Pond Sensors",
+      setVersion: 1,
+      project: "kiln-demo-sensor",
+      version: "1.4.2",
+      counter: 7,
+      target: "esp32c3",
+      imageSha256: "11".repeat(32),
+      imageSize: 812345,
+      payload: "plain",
+      payloadSha256: "11".repeat(32),
+      epoch: 0,
     });
     expect(text).toBe(golden);
     expect(parseStatement(golden)).toMatchObject({ type: "release", counter: 7, imageSize: 812345 });
@@ -65,7 +114,9 @@ describe("hand-written golden statement", () => {
 describe("signed message form", () => {
   it("equals QoreSign messagePqSignBytes (qorechain-msg-v1|chain|data)", () => {
     for (const c of valid.cases.slice(0, 10)) {
-      expect(toHex(signedMessage("qorechain-diana", c.data))).toBe(toHex(messagePqSignBytes("qorechain-diana", c.data)));
+      expect(toHex(signedMessage("qorechain-diana", c.data))).toBe(
+        toHex(messagePqSignBytes("qorechain-diana", c.data)),
+      );
     }
   });
   it("rejects empty and oversized data", () => {
@@ -106,7 +157,13 @@ describe("ESP-IDF image parser", () => {
   };
   it("extracts metadata", () => {
     const i = parseEspImage(make());
-    expect(i).toMatchObject({ version: "1.4.2", projectName: "kiln-demo-sensor", idfVersion: "v6.0.3", target: "esp32c3", size: 1024 });
+    expect(i).toMatchObject({
+      version: "1.4.2",
+      projectName: "kiln-demo-sensor",
+      idfVersion: "v6.0.3",
+      target: "esp32c3",
+      size: 1024,
+    });
     expect(i.sha256).toHaveLength(64);
   });
   it("rejects wrong magic, missing app desc, short and huge files", () => {

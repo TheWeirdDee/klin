@@ -11,7 +11,12 @@ export function windowMaxValueUqor(maxTxs: number, gasLimit: bigint, maxFeePerGa
   return (base * 12n + 9n) / 10n;
 }
 
-export interface WindowState { live: boolean; remainingTxs: bigint; remainingBlocks: bigint; remainingValue: bigint }
+export interface WindowState {
+  live: boolean;
+  remainingTxs: bigint;
+  remainingBlocks: bigint;
+  remainingValue: bigint;
+}
 /** Open a new window when none is live, fewer than 3 txs or 60 blocks remain, or the next tx could not be paid for. */
 export function needsNewWindow(w: WindowState | null, nextTxMaxCostUqor: bigint): boolean {
   if (!w || !w.live) return true;

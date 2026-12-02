@@ -4,25 +4,37 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kiln — quorum-signed OTA updates for ESP32 fleets</title>
-    <meta name="description" content="Kiln is an OTA release system for ESP32 fleets. Each device installs a firmware image only after a quorum of maintainers signs it with ML-DSA-87 keys registered on QoreChain. Lost or leaked keys are replaced without reflashing." />
+    <meta
+      name="description"
+      content="Kiln is an OTA release system for ESP32 fleets. Each device installs a firmware image only after a quorum of maintainers signs it with ML-DSA-87 keys registered on QoreChain. Lost or leaked keys are replaced without reflashing."
+    />
     <meta name="theme-color" content="#141618" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://kiln.example/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kiln" />
     <meta property="og:title" content="Kiln — No single key can push firmware to your fleet." />
-    <meta property="og:description" content="Two-person rule for ESP32 firmware updates, with post-quantum keys on QoreChain. Devices verify the quorum themselves." />
+    <meta
+      property="og:description"
+      content="Two-person rule for ESP32 firmware updates, with post-quantum keys on QoreChain. Devices verify the quorum themselves."
+    />
     <meta property="og:image" content="/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="675" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      try { var t = localStorage.getItem("kiln.theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+      try {
+        var t = localStorage.getItem("kiln.theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>Kiln needs JavaScript to run the virtual device and the console. The verification code and evidence are in the repository README.</noscript>
+    <noscript
+      >Kiln needs JavaScript to run the virtual device and the console. The verification code and evidence are
+      in the repository README.</noscript
+    >
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

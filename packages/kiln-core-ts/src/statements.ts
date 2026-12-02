@@ -10,9 +10,29 @@ export const MSG_PREFIX = "qorechain-msg-v1|";
 
 /** Refusal codes in stable order. The index is the on-chain `code` value for receipts. */
 export const CODES = [
-  "OK", "E_PARSE", "E_DOMAIN", "E_TARGET", "E_SET_VERSION", "E_SET_CHAIN", "E_GENESIS", "E_BEACON_SIG",
-  "E_BEACON_REPLAY", "E_BEACON_EXPIRED", "E_PAUSED", "E_ROLLBACK", "E_NOT_LATEST", "E_REVOKED", "E_QUORUM",
-  "E_SIGNER", "E_SEAL_NO_KEY", "E_SIZE", "E_HASH", "E_NET", "E_FLASH", "E_SELFTEST", "E_RECEIPT_INVALID",
+  "OK",
+  "E_PARSE",
+  "E_DOMAIN",
+  "E_TARGET",
+  "E_SET_VERSION",
+  "E_SET_CHAIN",
+  "E_GENESIS",
+  "E_BEACON_SIG",
+  "E_BEACON_REPLAY",
+  "E_BEACON_EXPIRED",
+  "E_PAUSED",
+  "E_ROLLBACK",
+  "E_NOT_LATEST",
+  "E_REVOKED",
+  "E_QUORUM",
+  "E_SIGNER",
+  "E_SEAL_NO_KEY",
+  "E_SIZE",
+  "E_HASH",
+  "E_NET",
+  "E_FLASH",
+  "E_SELFTEST",
+  "E_RECEIPT_INVALID",
 ] as const;
 export type Code = (typeof CODES)[number];
 export const RESULTS = ["installed", "refused", "rolled-back", "running-revoked"] as const;
@@ -39,39 +59,123 @@ const RE = {
 const U32_MAX = 0xffffffff;
 const U64_MAX = (1n << 64n) - 1n;
 
-export interface Member { address: string; keySha256: string }
-interface Domain { chain: string; registry: string; fleet: string; name: string }
+export interface Member {
+  address: string;
+  keySha256: string;
+}
+interface Domain {
+  chain: string;
+  registry: string;
+  fleet: string;
+  name: string;
+}
 
 export interface FleetSetStatement extends Domain {
-  type: "fleet-set"; setVersion: number; threshold: number; members: Member[]; beacon: string; previous: string;
+  type: "fleet-set";
+  setVersion: number;
+  threshold: number;
+  members: Member[];
+  beacon: string;
+  previous: string;
 }
 export interface ReleaseStatement extends Domain {
-  type: "release"; setVersion: number; project: string; version: string; counter: number; target: "esp32c3";
-  imageSha256: string; imageSize: number; payload: "plain" | "sealed"; payloadSha256: string; epoch: number;
+  type: "release";
+  setVersion: number;
+  project: string;
+  version: string;
+  counter: number;
+  target: "esp32c3";
+  imageSha256: string;
+  imageSize: number;
+  payload: "plain" | "sealed";
+  payloadSha256: string;
+  epoch: number;
 }
-export interface RevokeStatement extends Domain { type: "revoke"; setVersion: number; counter: number; reason: string }
-export interface PauseStatement extends Domain { type: "pause"; setVersion: number; state: "paused" | "active"; pauseSeq: number }
+export interface RevokeStatement extends Domain {
+  type: "revoke";
+  setVersion: number;
+  counter: number;
+  reason: string;
+}
+export interface PauseStatement extends Domain {
+  type: "pause";
+  setVersion: number;
+  state: "paused" | "active";
+  pauseSeq: number;
+}
 export interface DeviceEnrollStatement extends Domain {
-  type: "device-enroll"; setVersion: number; device: string; deviceKey: string; kemKey: string; enrollSeq: number;
+  type: "device-enroll";
+  setVersion: number;
+  device: string;
+  deviceKey: string;
+  kemKey: string;
+  enrollSeq: number;
 }
-export interface DeviceRemoveStatement extends Domain { type: "device-remove"; setVersion: number; device: string; newEpoch: number }
+export interface DeviceRemoveStatement extends Domain {
+  type: "device-remove";
+  setVersion: number;
+  device: string;
+  newEpoch: number;
+}
 export interface InstallStatement extends Domain {
-  type: "install"; device: string; setVersion: number; counter: number; version: string; imageSha256: string;
-  result: Result; code: Code; bootSeq: number;
+  type: "install";
+  device: string;
+  setVersion: number;
+  counter: number;
+  version: string;
+  imageSha256: string;
+  result: Result;
+  code: Code;
+  bootSeq: number;
 }
 export interface BeaconStatement extends Domain {
-  type: "beacon"; setVersion: number; beaconSeq: bigint; latestCounter: number; revokedSha256: string;
-  paused: boolean; epoch: number; registryBlock: bigint; issued: bigint; expires: bigint;
+  type: "beacon";
+  setVersion: number;
+  beaconSeq: bigint;
+  latestCounter: number;
+  revokedSha256: string;
+  paused: boolean;
+  epoch: number;
+  registryBlock: bigint;
+  issued: bigint;
+  expires: bigint;
 }
 export type Statement =
-  | FleetSetStatement | ReleaseStatement | RevokeStatement | PauseStatement | DeviceEnrollStatement
-  | DeviceRemoveStatement | InstallStatement | BeaconStatement;
+  | FleetSetStatement
+  | ReleaseStatement
+  | RevokeStatement
+  | PauseStatement
+  | DeviceEnrollStatement
+  | DeviceRemoveStatement
+  | InstallStatement
+  | BeaconStatement;
 export type StatementType = Statement["type"];
 
 type Kind =
-  | "chain" | "addr" | "fleet" | "name" | "u8" | "u32" | "u64" | "h32" | "version" | "project" | "reason"
-  | "target" | "payload" | "state" | "result" | "code" | "yesno" | "summary" | "member";
-interface Field { key: string; prop: string; kind: Kind }
+  | "chain"
+  | "addr"
+  | "fleet"
+  | "name"
+  | "u8"
+  | "u32"
+  | "u64"
+  | "h32"
+  | "version"
+  | "project"
+  | "reason"
+  | "target"
+  | "payload"
+  | "state"
+  | "result"
+  | "code"
+  | "yesno"
+  | "summary"
+  | "member";
+interface Field {
+  key: string;
+  prop: string;
+  kind: Kind;
+}
 const f = (key: string, kind: Kind): Field => ({
   key,
   prop: key.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase()),
@@ -83,21 +187,44 @@ const SETV = f("set-version", "u32");
 const SCHEMAS: Record<StatementType, { header: string; fields: Field[] }> = {
   "fleet-set": {
     header: "kiln/fleet-set/v1",
-    fields: [...DOMAIN, SETV, f("threshold", "u8"), f("member", "member"), f("beacon", "h32"), f("previous", "h32")],
+    fields: [
+      ...DOMAIN,
+      SETV,
+      f("threshold", "u8"),
+      f("member", "member"),
+      f("beacon", "h32"),
+      f("previous", "h32"),
+    ],
   },
   release: {
     header: "kiln/release/v1",
     fields: [
-      ...DOMAIN, SETV, f("summary", "summary"), f("project", "project"), f("version", "version"), f("counter", "u32"),
-      f("target", "target"), f("image-sha256", "h32"), f("image-size", "u32"), f("payload", "payload"),
-      f("payload-sha256", "h32"), f("epoch", "u32"),
+      ...DOMAIN,
+      SETV,
+      f("summary", "summary"),
+      f("project", "project"),
+      f("version", "version"),
+      f("counter", "u32"),
+      f("target", "target"),
+      f("image-sha256", "h32"),
+      f("image-size", "u32"),
+      f("payload", "payload"),
+      f("payload-sha256", "h32"),
+      f("epoch", "u32"),
     ],
   },
   revoke: { header: "kiln/revoke/v1", fields: [...DOMAIN, SETV, f("counter", "u32"), f("reason", "reason")] },
   pause: { header: "kiln/pause/v1", fields: [...DOMAIN, SETV, f("state", "state"), f("pause-seq", "u32")] },
   "device-enroll": {
     header: "kiln/device-enroll/v1",
-    fields: [...DOMAIN, SETV, f("device", "addr"), f("device-key", "h32"), f("kem-key", "h32"), f("enroll-seq", "u32")],
+    fields: [
+      ...DOMAIN,
+      SETV,
+      f("device", "addr"),
+      f("device-key", "h32"),
+      f("kem-key", "h32"),
+      f("enroll-seq", "u32"),
+    ],
   },
   "device-remove": {
     header: "kiln/device-remove/v1",
@@ -106,15 +233,30 @@ const SCHEMAS: Record<StatementType, { header: string; fields: Field[] }> = {
   install: {
     header: "kiln/install/v1",
     fields: [
-      ...DOMAIN, f("device", "addr"), SETV, f("counter", "u32"), f("version", "version"), f("image-sha256", "h32"),
-      f("result", "result"), f("code", "code"), f("boot-seq", "u32"),
+      ...DOMAIN,
+      f("device", "addr"),
+      SETV,
+      f("counter", "u32"),
+      f("version", "version"),
+      f("image-sha256", "h32"),
+      f("result", "result"),
+      f("code", "code"),
+      f("boot-seq", "u32"),
     ],
   },
   beacon: {
     header: "kiln/beacon/v1",
     fields: [
-      ...DOMAIN, SETV, f("beacon-seq", "u64"), f("latest-counter", "u32"), f("revoked-sha256", "h32"),
-      f("paused", "yesno"), f("epoch", "u32"), f("registry-block", "u64"), f("issued", "u64"), f("expires", "u64"),
+      ...DOMAIN,
+      SETV,
+      f("beacon-seq", "u64"),
+      f("latest-counter", "u32"),
+      f("revoked-sha256", "h32"),
+      f("paused", "yesno"),
+      f("epoch", "u32"),
+      f("registry-block", "u64"),
+      f("issued", "u64"),
+      f("expires", "u64"),
     ],
   },
 };
@@ -129,19 +271,45 @@ function fail(msg: string): never {
 function checkValue(kind: Kind, v: unknown, what: string): string {
   const s = (x: boolean, m: string) => (x ? undefined : fail(`${what}: ${m}`));
   switch (kind) {
-    case "chain": s(typeof v === "string" && RE.chain.test(v), "bad chain id"); return v as string;
-    case "addr": s(typeof v === "string" && RE.addr.test(v), "bad address (0x + 40 lowercase hex)"); return v as string;
-    case "fleet": s(typeof v === "string" && RE.fleet.test(v), "bad fleet id (16 lowercase hex)"); return v as string;
-    case "h32": s(typeof v === "string" && RE.h32.test(v), "bad hash (64 lowercase hex)"); return v as string;
-    case "name": s(typeof v === "string" && RE.name.test(v) && v === v.trim(), "bad name"); return v as string;
-    case "version": s(typeof v === "string" && RE.version.test(v), "bad version"); return v as string;
-    case "project": s(typeof v === "string" && RE.project.test(v), "bad project"); return v as string;
-    case "reason": s(typeof v === "string" && RE.reason.test(v) && v === v.trim(), "bad reason"); return v as string;
-    case "target": s(v === "esp32c3", "target must be esp32c3"); return v as string;
-    case "payload": s(v === "plain" || v === "sealed", "payload must be plain or sealed"); return v as string;
-    case "state": s(v === "paused" || v === "active", "state must be paused or active"); return v as string;
-    case "result": s(typeof v === "string" && (RESULTS as readonly string[]).includes(v), "bad result"); return v as string;
-    case "code": s(typeof v === "string" && (CODES as readonly string[]).includes(v), "bad code"); return v as string;
+    case "chain":
+      s(typeof v === "string" && RE.chain.test(v), "bad chain id");
+      return v as string;
+    case "addr":
+      s(typeof v === "string" && RE.addr.test(v), "bad address (0x + 40 lowercase hex)");
+      return v as string;
+    case "fleet":
+      s(typeof v === "string" && RE.fleet.test(v), "bad fleet id (16 lowercase hex)");
+      return v as string;
+    case "h32":
+      s(typeof v === "string" && RE.h32.test(v), "bad hash (64 lowercase hex)");
+      return v as string;
+    case "name":
+      s(typeof v === "string" && RE.name.test(v) && v === v.trim(), "bad name");
+      return v as string;
+    case "version":
+      s(typeof v === "string" && RE.version.test(v), "bad version");
+      return v as string;
+    case "project":
+      s(typeof v === "string" && RE.project.test(v), "bad project");
+      return v as string;
+    case "reason":
+      s(typeof v === "string" && RE.reason.test(v) && v === v.trim(), "bad reason");
+      return v as string;
+    case "target":
+      s(v === "esp32c3", "target must be esp32c3");
+      return v as string;
+    case "payload":
+      s(v === "plain" || v === "sealed", "payload must be plain or sealed");
+      return v as string;
+    case "state":
+      s(v === "paused" || v === "active", "state must be paused or active");
+      return v as string;
+    case "result":
+      s(typeof v === "string" && (RESULTS as readonly string[]).includes(v), "bad result");
+      return v as string;
+    case "code":
+      s(typeof v === "string" && (CODES as readonly string[]).includes(v), "bad code");
+      return v as string;
     case "u8":
     case "u32": {
       const max = kind === "u8" ? 255 : U32_MAX;
@@ -151,8 +319,11 @@ function checkValue(kind: Kind, v: unknown, what: string): string {
     case "u64":
       s(typeof v === "bigint" && v >= 0n && v <= U64_MAX, "uint64 out of range");
       return (v as bigint).toString();
-    case "yesno": s(typeof v === "boolean", "must be boolean"); return v ? "yes" : "no";
-    default: return fail(`${what}: unsupported kind`);
+    case "yesno":
+      s(typeof v === "boolean", "must be boolean");
+      return v ? "yes" : "no";
+    default:
+      return fail(`${what}: unsupported kind`);
   }
 }
 
@@ -168,9 +339,11 @@ function validate(st: Statement): void {
       if (st.threshold < 2 || st.threshold > n) fail("threshold must be 2..n");
       if (st.setVersion < 1) fail("set-version must be >= 1");
       for (let i = 1; i < n; i++) {
-        if (addrNum(st.members[i]!.address) <= addrNum(st.members[i - 1]!.address)) fail("members must be strictly ascending");
+        if (addrNum(st.members[i]!.address) <= addrNum(st.members[i - 1]!.address))
+          fail("members must be strictly ascending");
       }
-      if ((st.setVersion === 1) !== (st.previous === ZERO_HASH)) fail("previous must be 64 zeros exactly for set-version 1");
+      if ((st.setVersion === 1) !== (st.previous === ZERO_HASH))
+        fail("previous must be 64 zeros exactly for set-version 1");
       break;
     }
     case "release":
@@ -205,7 +378,9 @@ function validate(st: Statement): void {
   }
 }
 
-export function releaseSummary(r: Pick<ReleaseStatement, "project" | "version" | "counter" | "name">): string {
+export function releaseSummary(
+  r: Pick<ReleaseStatement, "project" | "version" | "counter" | "name">,
+): string {
   return `approve ${r.project} ${r.version} (counter ${r.counter}) for ${r.name}`;
 }
 
@@ -231,7 +406,8 @@ export function renderStatement(st: Statement): string {
   validate(st);
   const text = lines.join("\n");
   const bytes = new TextEncoder().encode(text);
-  if (bytes.length > MAX_STATEMENT_BYTES) fail(`statement is ${bytes.length} bytes, limit ${MAX_STATEMENT_BYTES}`);
+  if (bytes.length > MAX_STATEMENT_BYTES)
+    fail(`statement is ${bytes.length} bytes, limit ${MAX_STATEMENT_BYTES}`);
   if (text.startsWith("qorechain-")) fail("statement may not start with qorechain-");
   return text;
 }
@@ -294,15 +470,24 @@ export function parseStatement(input: string | Uint8Array): Statement {
     }
     const v = take(fld.key);
     switch (fld.kind) {
-      case "u8": out[fld.prop] = Number(uint(fld.key, v, 255n)); break;
-      case "u32": out[fld.prop] = Number(uint(fld.key, v, BigInt(U32_MAX))); break;
-      case "u64": out[fld.prop] = uint(fld.key, v, U64_MAX); break;
+      case "u8":
+        out[fld.prop] = Number(uint(fld.key, v, 255n));
+        break;
+      case "u32":
+        out[fld.prop] = Number(uint(fld.key, v, BigInt(U32_MAX)));
+        break;
+      case "u64":
+        out[fld.prop] = uint(fld.key, v, U64_MAX);
+        break;
       case "yesno":
         if (v !== "yes" && v !== "no") fail("paused must be yes or no");
         out[fld.prop] = v === "yes";
         break;
-      case "summary": out[fld.prop] = v; break;
-      default: out[fld.prop] = checkValue(fld.kind, v, fld.key);
+      case "summary":
+        out[fld.prop] = v;
+        break;
+      default:
+        out[fld.prop] = checkValue(fld.kind, v, fld.key);
     }
   }
   if (li !== lines.length) fail("trailing data after last field");
@@ -327,7 +512,8 @@ export function fromHex(h: string): Uint8Array {
   for (let i = 0; i < out.length; i++) out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
   return out;
 }
-export const sha256Hex = (b: Uint8Array | string): string => toHex(sha256(typeof b === "string" ? statementBytes(b) : b));
+export const sha256Hex = (b: Uint8Array | string): string =>
+  toHex(sha256(typeof b === "string" ? statementBytes(b) : b));
 
 /** The bytes every Kiln signature covers: "qorechain-msg-v1|" + chain + "|" + statement. */
 export function signedMessage(chain: string, data: string | Uint8Array): Uint8Array {

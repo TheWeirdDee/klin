@@ -2,7 +2,7 @@
 
 **No single key can push firmware to your fleet.**
 
-Kiln is quorum-signed over-the-air updates for ESP32 fleets. A firmware release only reaches a device after *k of n*
+Kiln is quorum-signed over-the-air updates for ESP32 fleets. A firmware release only reaches a device after _k of n_
 maintainers have each signed it with a post-quantum ML-DSA-87 key held in their QoreChain wallet. The approvals are
 recorded on QoreChain testnet (`qorechain-diana`), and the device checks the quorum itself, before it writes a single byte
 to flash. A stolen server, a stolen build pipeline or one stolen maintainer key is not enough to ship malicious firmware.
@@ -11,18 +11,18 @@ Category: Post-Quantum dApp, QoreChain Developer Fest. Licence: Apache-2.0. Netw
 
 ## Status, stated plainly
 
-| Part | State |
-| --- | --- |
-| Statement format, byte-exact vectors (TypeScript, C, Solidity agree) | Done, `spec/` |
-| `KilnRegistry` contract, 47 Foundry tests incl. fuzz and invariants | Done, runs against **test doubles** of the QoreChain precompiles |
-| Service (relay, indexer, beacon signer, API, sign-in) | Done, 13 tests, runs against a local EVM |
-| Device core in portable C (+ WASM build), host tests and fuzzers | Done, 133 host assertions |
-| ESP32-C3 firmware in Espressif QEMU, real UART log | Done, `evidence/qemu/` |
-| Console (landing, `/try` virtual device, fleets, releases, verify, evidence) | Done, Playwright + axe pass |
-| Deployment to QoreChain diana, live loop | Done: registry `0x2f7a147e676c0b983e64bcde0a49d69b418eb81e`, real hashes in `docs/EVIDENCE.md` rows 8 to 11 |
-| **QCAI audit** | **Not done.** No report exists, none is claimed |
-| Real ESP32 hardware run | Not done. Only QEMU emulation, labelled as such |
-| Public hosting, video, submission form | Not done |
+| Part                                                                         | State                                                                                                       |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Statement format, byte-exact vectors (TypeScript, C, Solidity agree)         | Done, `spec/`                                                                                               |
+| `KilnRegistry` contract, 47 Foundry tests incl. fuzz and invariants          | Done, runs against **test doubles** of the QoreChain precompiles                                            |
+| Service (relay, indexer, beacon signer, API, sign-in)                        | Done, 13 tests, runs against a local EVM                                                                    |
+| Device core in portable C (+ WASM build), host tests and fuzzers             | Done, 133 host assertions                                                                                   |
+| ESP32-C3 firmware in Espressif QEMU, real UART log                           | Done, `evidence/qemu/`                                                                                      |
+| Console (landing, `/try` virtual device, fleets, releases, verify, evidence) | Done, Playwright + axe pass                                                                                 |
+| Deployment to QoreChain diana, live loop                                     | Done: registry `0x2f7a147e676c0b983e64bcde0a49d69b418eb81e`, real hashes in `docs/EVIDENCE.md` rows 8 to 11 |
+| **QCAI audit**                                                               | **Not done.** No report exists, none is claimed                                                             |
+| Real ESP32 hardware run                                                      | Not done. Only QEMU emulation, labelled as such                                                             |
+| Public hosting, video, submission form                                       | Not done                                                                                                    |
 
 Nothing in this repository claims a transaction hash, audit result or benchmark that was not produced. `docs/EVIDENCE.md`
 lists exactly what has and has not been run, and where the proof lives.
@@ -70,16 +70,16 @@ pnpm --filter @kiln/console e2e                  # browser: six verdicts, axe, n
 
 ## Repository map
 
-| Path | What |
-| --- | --- |
-| `spec/` | Statement spec and cross-language test vectors |
-| `contracts/` | `KilnRegistry`, `KilnStatements`, tests |
-| `firmware/` | ESP-IDF v6 agent and the portable `kiln_core` |
-| `wasm/` | WebAssembly build of the device core |
-| `packages/` | `kiln-core-ts`, `kiln-chain`, `kiln` CLI |
-| `apps/service` | API, relay, indexer, beacon signer |
-| `apps/console` | The web console |
-| `docs/` | Architecture, threat model, evidence, runbook, AI usage |
+| Path           | What                                                    |
+| -------------- | ------------------------------------------------------- |
+| `spec/`        | Statement spec and cross-language test vectors          |
+| `contracts/`   | `KilnRegistry`, `KilnStatements`, tests                 |
+| `firmware/`    | ESP-IDF v6 agent and the portable `kiln_core`           |
+| `wasm/`        | WebAssembly build of the device core                    |
+| `packages/`    | `kiln-core-ts`, `kiln-chain`, `kiln` CLI                |
+| `apps/service` | API, relay, indexer, beacon signer                      |
+| `apps/console` | The web console                                         |
+| `docs/`        | Architecture, threat model, evidence, runbook, AI usage |
 
 ## Documents
 

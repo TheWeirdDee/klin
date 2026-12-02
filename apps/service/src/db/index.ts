@@ -7,7 +7,11 @@ import { fileURLToPath } from "node:url";
 import * as schema from "./schema.js";
 
 export type Db = BetterSQLite3Database<typeof schema>;
-export interface DbHandle { db: Db; raw: Database.Database; close(): void }
+export interface DbHandle {
+  db: Db;
+  raw: Database.Database;
+  close(): void;
+}
 
 const migrationsFolder = join(dirname(fileURLToPath(import.meta.url)), "../../drizzle");
 

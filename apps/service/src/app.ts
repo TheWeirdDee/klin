@@ -28,9 +28,19 @@ export interface Services {
   auth: AuthService;
   log: Logger;
   relay: { enqueue(i: EnqueueInput): { job: JobRow; created: boolean }; get(id: number): JobRow | undefined };
-  beacon: { latest(fleet: string, setVersion?: number): { data: string; sig: Buffer; revokedList: string; beaconSeq: number; issued: number } | undefined; issue(fleet: string, reason?: string): Promise<IssueResult>; ageSec(fleet: string): number | null; held: boolean };
+  beacon: {
+    latest(
+      fleet: string,
+      setVersion?: number,
+    ): { data: string; sig: Buffer; revokedList: string; beaconSeq: number; issued: number } | undefined;
+    issue(fleet: string, reason?: string): Promise<IssueResult>;
+    ageSec(fleet: string): number | null;
+    held: boolean;
+  };
   chain: {
-    keyStatus(address0x: string): Promise<{ registered: boolean; algId: number; pubkey: Hex; proven: boolean }>;
+    keyStatus(
+      address0x: string,
+    ): Promise<{ registered: boolean; algId: number; pubkey: Hex; proven: boolean }>;
     window(): WindowRecord | null;
     relayerBalanceUqor(): Promise<bigint | null>;
     indexerLagBlocks(): number;
@@ -41,15 +51,31 @@ export interface Services {
 }
 
 declare module "fastify" {
-  interface FastifyRequest { sessionAddress?: string; sessionId?: string }
+  interface FastifyRequest {
+    sessionAddress?: string;
+    sessionId?: string;
+  }
 }
 
 export async function buildApp(s: Services): Promise<FastifyInstance> {
-  const app = Fastify({ loggerInstance: s.log as unknown as FastifyBaseLogger, bodyLimit: 64 * 1024, trustProxy: true, disableRequestLogging: false });
+  const app = Fastify({
+    loggerInstance: s.log as unknown as FastifyBaseLogger,
+    bodyLimit: 64 * 1024,
+    trustProxy: true,
+    disableRequestLogging: false,
+  });
   const origin = new URL(s.cfg.KILN_PUBLIC_URL).origin;
-  await app.register(cors, { origin: (o, cb) => cb(null, !o || o === origin || /^http:\/\/localhost:\d+$/.test(o)), credentials: true, methods: ["GET", "POST", "OPTIONS"] });
+  await app.register(cors, {
+    origin: (o, cb) => cb(null, !o || o === origin || /^http:\/\/localhost:\d+$/.test(o)),
+    credentials: true,
+    methods: ["GET", "POST", "OPTIONS"],
+  });
   await app.register(cookie);
-  await app.register(rateLimit, { max: 300, timeWindow: "1 minute", allowList: (req: FastifyRequest) => req.url === "/healthz" || s.cfg.KILN_RATE_ALLOWLIST.includes(req.ip) });
+  await app.register(rateLimit, {
+    max: 300,
+    timeWindow: "1 minute",
+    allowList: (req: FastifyRequest) => req.url === "/healthz" || s.cfg.KILN_RATE_ALLOWLIST.includes(req.ip),
+  });
   await app.register(multipart, { limits: { fileSize: 4 * 1024 * 1024 + 1, files: 1, fields: 4, parts: 6 } });
 
   app.addHook("onRequest", async (req, reply) => {
@@ -57,16 +83,23 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
     reply.header("referrer-policy", "no-referrer");
     reply.header("cache-control", "no-store");
     const sess = s.auth.session(req.cookies["kiln_session"]);
-    if (sess) { req.sessionAddress = sess.address; req.sessionId = sess.id; }
+    if (sess) {
+      req.sessionAddress = sess.address;
+      req.sessionId = sess.id;
+    }
     // CSRF: state-changing requests that carry a session cookie must come from our origin (SameSite=Strict is the first layer)
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.cookies["kiln_session"]) {
       const o = req.headers.origin;
-      if (o && o !== origin && !/^http:\/\/localhost:\d+$/.test(o)) throw new HttpError(403, "BAD_ORIGIN", "Cross-origin request refused.");
-      if (!o && req.headers["sec-fetch-site"] === "cross-site") throw new HttpError(403, "BAD_ORIGIN", "Cross-site request refused.");
+      if (o && o !== origin && !/^http:\/\/localhost:\d+$/.test(o))
+        throw new HttpError(403, "BAD_ORIGIN", "Cross-origin request refused.");
+      if (!o && req.headers["sec-fetch-site"] === "cross-site")
+        throw new HttpError(403, "BAD_ORIGIN", "Cross-site request refused.");
     }
   });
   app.setErrorHandler((err, _req, reply) => sendError(reply, err));
-  app.setNotFoundHandler((_req, reply) => reply.status(404).send({ error: { code: "NOT_FOUND", message: "No such route." } }));
+  app.setNotFoundHandler((_req, reply) =>
+    reply.status(404).send({ error: { code: "NOT_FOUND", message: "No such route." } }),
+  );
 
   registerAuth(app, s);
   registerReads(app, s);

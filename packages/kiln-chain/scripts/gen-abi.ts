@@ -1,7 +1,12 @@
 // Generates src/registry-abi.ts from the Foundry artifacts (registry ABI merged with the statement library's errors).
 import { readFileSync, writeFileSync } from "node:fs";
 
-const load = (p: string) => JSON.parse(readFileSync(new URL(`../../../contracts/out/${p}`, import.meta.url), "utf8")) as { abi: { type: string; name?: string }[]; bytecode: { object: string }; deployedBytecode: { object: string } };
+const load = (p: string) =>
+  JSON.parse(readFileSync(new URL(`../../../contracts/out/${p}`, import.meta.url), "utf8")) as {
+    abi: { type: string; name?: string }[];
+    bytecode: { object: string };
+    deployedBytecode: { object: string };
+  };
 const reg = load("KilnRegistry.sol/KilnRegistry.json");
 const lib = load("KilnStatements.sol/KilnStatements.json");
 const names = new Set(reg.abi.map((x) => `${x.type}:${x.name}`));

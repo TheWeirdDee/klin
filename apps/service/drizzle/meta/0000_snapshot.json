@@ -81,13 +81,7 @@
       "indexes": {
         "action_sig_unique": {
           "name": "action_sig_unique",
-          "columns": [
-            "fleet",
-            "kind",
-            "subject",
-            "set_version",
-            "member_idx"
-          ],
+          "columns": ["fleet", "kind", "subject", "set_version", "member_idx"],
           "isUnique": true
         }
       },
@@ -181,12 +175,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "approvals_fleet_counter_member_idx_set_version_pk": {
-          "columns": [
-            "fleet",
-            "counter",
-            "member_idx",
-            "set_version"
-          ],
+          "columns": ["fleet", "counter", "member_idx", "set_version"],
           "name": "approvals_fleet_counter_member_idx_set_version_pk"
         }
       },
@@ -323,10 +312,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "beacons_fleet_beacon_seq_pk": {
-          "columns": [
-            "fleet",
-            "beacon_seq"
-          ],
+          "columns": ["fleet", "beacon_seq"],
           "name": "beacons_fleet_beacon_seq_pk"
         }
       },
@@ -427,10 +413,7 @@
       "indexes": {
         "checkins_device": {
           "name": "checkins_device",
-          "columns": [
-            "fleet",
-            "device"
-          ],
+          "columns": ["fleet", "device"],
           "isUnique": false
         }
       },
@@ -534,10 +517,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "devices_fleet_address_pk": {
-          "columns": [
-            "fleet",
-            "address"
-          ],
+          "columns": ["fleet", "address"],
           "name": "devices_fleet_address_pk"
         }
       },
@@ -580,11 +560,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "epoch_envelopes_fleet_epoch_device_pk": {
-          "columns": [
-            "fleet",
-            "epoch",
-            "device"
-          ],
+          "columns": ["fleet", "epoch", "device"],
           "name": "epoch_envelopes_fleet_epoch_device_pk"
         }
       },
@@ -627,10 +603,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "epochs_fleet_epoch_pk": {
-          "columns": [
-            "fleet",
-            "epoch"
-          ],
+          "columns": ["fleet", "epoch"],
           "name": "epochs_fleet_epoch_pk"
         }
       },
@@ -700,18 +673,12 @@
       "indexes": {
         "events_tx_log": {
           "name": "events_tx_log",
-          "columns": [
-            "tx",
-            "log_index"
-          ],
+          "columns": ["tx", "log_index"],
           "isUnique": true
         },
         "events_fleet": {
           "name": "events_fleet",
-          "columns": [
-            "fleet",
-            "id"
-          ],
+          "columns": ["fleet", "id"],
           "isUnique": false
         }
       },
@@ -953,10 +920,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "pauses_fleet_pause_seq_pk": {
-          "columns": [
-            "fleet",
-            "pause_seq"
-          ],
+          "columns": ["fleet", "pause_seq"],
           "name": "pauses_fleet_pause_seq_pk"
         }
       },
@@ -1048,11 +1012,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "receipts_fleet_device_boot_seq_pk": {
-          "columns": [
-            "fleet",
-            "device",
-            "boot_seq"
-          ],
+          "columns": ["fleet", "device", "boot_seq"],
           "name": "receipts_fleet_device_boot_seq_pk"
         }
       },
@@ -1172,16 +1132,12 @@
       "indexes": {
         "relay_jobs_idem_unique": {
           "name": "relay_jobs_idem_unique",
-          "columns": [
-            "idem"
-          ],
+          "columns": ["idem"],
           "isUnique": true
         },
         "relay_jobs_state": {
           "name": "relay_jobs_state",
-          "columns": [
-            "state"
-          ],
+          "columns": ["state"],
           "isUnique": false
         }
       },
@@ -1310,10 +1266,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "releases_fleet_counter_pk": {
-          "columns": [
-            "fleet",
-            "counter"
-          ],
+          "columns": ["fleet", "counter"],
           "name": "releases_fleet_counter_pk"
         }
       },
@@ -1408,11 +1361,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "set_members_fleet_version_idx_pk": {
-          "columns": [
-            "fleet",
-            "version",
-            "idx"
-          ],
+          "columns": ["fleet", "version", "idx"],
           "name": "set_members_fleet_version_idx_pk"
         }
       },
@@ -1476,12 +1425,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "set_signatures_fleet_version_signer_role_pk": {
-          "columns": [
-            "fleet",
-            "version",
-            "signer",
-            "role"
-          ],
+          "columns": ["fleet", "version", "signer", "role"],
           "name": "set_signatures_fleet_version_signer_role_pk"
         }
       },
@@ -1560,10 +1504,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "sets_fleet_version_pk": {
-          "columns": [
-            "fleet",
-            "version"
-          ],
+          "columns": ["fleet", "version"],
           "name": "sets_fleet_version_pk"
         }
       },

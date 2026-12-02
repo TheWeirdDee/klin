@@ -6,7 +6,11 @@ import { HttpError, parse } from "./util.js";
 
 const Sig = z.object({
   signatureType: z.enum(["ml-dsa-87-hybrid", "secp256k1"]),
-  classical: z.object({ keyType: z.enum(["secp256k1", "eth_secp256k1"]), publicKey: z.string().max(200), signature: z.string().max(200) }),
+  classical: z.object({
+    keyType: z.enum(["secp256k1", "eth_secp256k1"]),
+    publicKey: z.string().max(200),
+    signature: z.string().max(200),
+  }),
   pq: z.object({ algorithmId: z.number().int(), signature: z.string().max(8000) }).optional(),
 });
 
@@ -21,7 +25,13 @@ export function registerAuth(app: FastifyInstance, s: Services): void {
     const b = parse(z.object({ message: z.string().max(2000), signature: Sig }), req.body);
     try {
       const r = await s.auth.verify(b.message, b.signature);
-      reply.setCookie("kiln_session", r.cookie, { httpOnly: true, secure, sameSite: "strict", path: "/", maxAge: SESSION_TTL_SEC });
+      reply.setCookie("kiln_session", r.cookie, {
+        httpOnly: true,
+        secure,
+        sameSite: "strict",
+        path: "/",
+        maxAge: SESSION_TTL_SEC,
+      });
       return { address: r.address, expiresAt: r.expiresAt };
     } catch (e) {
       if (e instanceof AuthError) throw new HttpError(e.status, e.code, e.message);
@@ -33,7 +43,13 @@ export function registerAuth(app: FastifyInstance, s: Services): void {
     const b = parse(z.object({ message: z.string().max(2000), signature: Sig }), req.body);
     try {
       const r = await s.auth.verifyMessageSignature(b.message, b.signature as never);
-      reply.setCookie("kiln_session", r.cookie, { httpOnly: true, secure, sameSite: "strict", path: "/", maxAge: SESSION_TTL_SEC });
+      reply.setCookie("kiln_session", r.cookie, {
+        httpOnly: true,
+        secure,
+        sameSite: "strict",
+        path: "/",
+        maxAge: SESSION_TTL_SEC,
+      });
       return { address: r.address, expiresAt: r.expiresAt };
     } catch (e) {
       if (e instanceof AuthError) throw new HttpError(e.status, e.code, e.message);

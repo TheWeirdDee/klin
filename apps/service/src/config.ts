@@ -3,7 +3,16 @@ import { z } from "zod";
 import { existsSync, readFileSync } from "node:fs";
 
 const hex32 = z.string().regex(/^[0-9a-fA-F]{64}$/, "must be 64 hex characters (32 bytes)");
-const urlList = z.string().min(1).transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean)).pipe(z.array(z.string().url()).min(1));
+const urlList = z
+  .string()
+  .min(1)
+  .transform((s) =>
+    s
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.string().url()).min(1));
 
 export const ConfigSchema = z.object({
   KILN_CHAIN_ID: z.string().default("qorechain-diana"),
@@ -21,7 +30,11 @@ export const ConfigSchema = z.object({
   KILN_WINDOW_BLOCKS: z.coerce.number().int().min(1).max(17280).default(600),
   KILN_WINDOW_MAX_TXS: z.coerce.number().int().min(1).max(1000).default(20),
   KILN_BEACON_INTERVAL_SEC: z.coerce.number().int().min(5).default(600),
-  KILN_BEACON_TTL_SEC: z.coerce.number().int().refine((n) => n === 21600, "must be 21600 (fixed by the beacon statement)").default(21600),
+  KILN_BEACON_TTL_SEC: z.coerce
+    .number()
+    .int()
+    .refine((n) => n === 21600, "must be 21600 (fixed by the beacon statement)")
+    .default(21600),
   KILN_KEY_CHECK_INTERVAL_SEC: z.coerce.number().int().min(5).default(60),
   KILN_SESSION_SECRET: z.string().min(32, "must be at least 32 characters"),
   KILN_LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
@@ -29,7 +42,15 @@ export const ConfigSchema = z.object({
   KILN_HOST: z.string().default("0.0.0.0"),
   KILN_POLL_MS: z.coerce.number().int().min(200).default(3000),
   KILN_WRITE_RATE_PER_MIN: z.coerce.number().int().min(1).default(6),
-  KILN_RATE_ALLOWLIST: z.string().default("").transform((v) => v.split(",").map((x) => x.trim()).filter(Boolean)),
+  KILN_RATE_ALLOWLIST: z
+    .string()
+    .default("")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean),
+    ),
   KILN_EVIDENCE_PATH: z.string().optional(),
   KILN_DISABLE_BACKGROUND: z.enum(["0", "1"]).default("0"),
 });
@@ -57,7 +78,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const r = ConfigSchema.safeParse(merged);
   if (!r.success) {
     const lines = r.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
-    throw new ConfigError(`Invalid Kiln configuration:\n${lines.join("\n")}\nSee .env.example. Values are never printed.`);
+    throw new ConfigError(
+      `Invalid Kiln configuration:\n${lines.join("\n")}\nSee .env.example. Values are never printed.`,
+    );
   }
   return { ...r.data, registry: r.data.KILN_REGISTRY_ADDRESS.toLowerCase() as `0x${string}` };
 }

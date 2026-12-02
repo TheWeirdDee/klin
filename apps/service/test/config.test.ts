@@ -2,9 +2,15 @@ import { describe, it, expect } from "vitest";
 import { loadConfig, parseEnvFile, ConfigError } from "../src/config.js";
 
 const good = {
-  KILN_REST_URLS: "https://a.test,https://b.test", KILN_EVM_RPC_URLS: "https://e.test", KILN_REGISTRY_ADDRESS: "0x" + "ab".repeat(20),
-  KILN_REGISTRY_DEPLOY_BLOCK: "100", KILN_RELAYER_MNEMONIC: "word ".repeat(24).trim(), KILN_BEACON_SEED_HEX: "11".repeat(32),
-  KILN_EPOCH_MASTER_SEED_HEX: "22".repeat(32), KILN_PUBLIC_URL: "https://kiln.test", KILN_SESSION_SECRET: "s".repeat(40),
+  KILN_REST_URLS: "https://a.test,https://b.test",
+  KILN_EVM_RPC_URLS: "https://e.test",
+  KILN_REGISTRY_ADDRESS: "0x" + "ab".repeat(20),
+  KILN_REGISTRY_DEPLOY_BLOCK: "100",
+  KILN_RELAYER_MNEMONIC: "word ".repeat(24).trim(),
+  KILN_BEACON_SEED_HEX: "11".repeat(32),
+  KILN_EPOCH_MASTER_SEED_HEX: "22".repeat(32),
+  KILN_PUBLIC_URL: "https://kiln.test",
+  KILN_SESSION_SECRET: "s".repeat(40),
   KILN_SECRETS_FILE: "/nonexistent",
 };
 describe("config", () => {
@@ -16,7 +22,12 @@ describe("config", () => {
   });
   it("reports every problem by name without printing secret values", () => {
     try {
-      loadConfig({ ...good, KILN_RELAYER_MNEMONIC: "short", KILN_BEACON_SEED_HEX: "xyz", KILN_SESSION_SECRET: "tooshort" });
+      loadConfig({
+        ...good,
+        KILN_RELAYER_MNEMONIC: "short",
+        KILN_BEACON_SEED_HEX: "xyz",
+        KILN_SESSION_SECRET: "tooshort",
+      });
       throw new Error("should have thrown");
     } catch (e) {
       expect(e).toBeInstanceOf(ConfigError);
