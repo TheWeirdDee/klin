@@ -6,15 +6,20 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "vectors": "tsx scripts/gen-vectors.ts",
-    "fixtures": "tsx scripts/gen-contract-fixtures.ts"
+    "fixtures": "tsx scripts/gen-contract-fixtures.ts",
+    "crypto-vectors": "tsx scripts/gen-crypto-vectors.ts",
+    "core-scenario": "tsx scripts/gen-core-scenario.ts"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1",
     "@qorechain/qoresign": "0.2.0"
   }
 }

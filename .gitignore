@@ -33,3 +33,5 @@ cache/
 out/
 .pnpm-store/
 contracts/lib/
+third_party/
+firmware/components/kiln_core/test/build/
