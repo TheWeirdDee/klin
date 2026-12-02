@@ -235,7 +235,7 @@ export function Landing() {
                 Intel Boot Guard keys for 116 products were published; Boot Guard keys can't be revoked.{" "}
                 <a
                   className="underline"
-                  href="https://www.bleepingcomputer.com/news/security/msi-data-breach-private-code-signing-keys-leaked-on-the-dark-web/"
+                  href="https://www.bleepingcomputer.com/news/security/intel-investigating-leak-of-intel-boot-guard-private-keys-after-msi-breach/"
                   rel="noopener"
                 >
                   BleepingComputer
@@ -258,7 +258,7 @@ export function Landing() {
                 changing the key needs a bootloader reflash.{" "}
                 <a
                   className="underline"
-                  href="https://components.espressif.com/components/espressif/esp-pqc"
+                  href="https://developer.espressif.com/blog/2026/10/esp32-post-quantum-cryptography/"
                   rel="noopener"
                 >
                   Espressif
@@ -478,7 +478,7 @@ make -C firmware/components/kiln_core/test test   # C core under ASan/UBSan`}</p
             <ul className="space-y-2 list-none p-0">
               {[
                 ["Architecture and decisions", "docs/ARCHITECTURE.md"],
-                ["Statement format and protocol", "docs/PROTOCOL.md"],
+                ["Statement format and protocol", "spec/STATEMENTS.md"],
                 ["Threat model", "docs/THREAT_MODEL.md"],
                 ["Audit mapping", "docs/AUDIT.md"],
                 ["Judge it in five minutes", "docs/JUDGES.md"],
