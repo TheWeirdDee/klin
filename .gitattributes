@@ -1,0 +1,5 @@
+# Keep LF everywhere: signed statement fixtures and test vectors are byte-exact, and CRLF breaks them on Windows.
+* text=auto eol=lf
+*.bin binary
+*.pdf binary
+*.wasm binary

@@ -16,17 +16,24 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
+      # The service tests run against anvil with the compiled precompile test doubles.
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.10.1 }
       - run: pnpm install --frozen-lockfile
+      - run: ./scripts/setup-contracts.sh
+      - run: cd contracts && forge build
       - run: pnpm typecheck
       - run: pnpm lint
-      - run: pnpm test
       - run: pnpm wasm:build
+      - run: pnpm test
       - run: pnpm --filter @kiln/console build
   contracts:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      # Pinned: the gas snapshot is only comparable within one forge version.
       - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.10.1 }
       - run: ./scripts/setup-contracts.sh
       - run: cd contracts && forge test
       # Fuzz/invariant gas averages change with the random seed, so only deterministic tests are compared.
@@ -47,8 +54,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.10.1 }
       - run: pnpm install --frozen-lockfile
       - run: ./scripts/setup-contracts.sh
+      - run: cd contracts && forge build
       - run: pnpm wasm:build
       - run: pnpm --filter @kiln/console build
       - run: pnpm --filter @kiln/console exec playwright install --with-deps chromium
