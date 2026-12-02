@@ -28,6 +28,18 @@ export function registerAuth(app: FastifyInstance, s: Services): void {
       throw e;
     }
   });
+  // QoreX path: the SIWQ text signed with signArbitrary (signature object as QoreSign's MessageSignature)
+  app.post("/api/v1/auth/verify-message", limit, async (req, reply) => {
+    const b = parse(z.object({ message: z.string().max(2000), signature: Sig }), req.body);
+    try {
+      const r = await s.auth.verifyMessageSignature(b.message, b.signature as never);
+      reply.setCookie("kiln_session", r.cookie, { httpOnly: true, secure, sameSite: "strict", path: "/", maxAge: SESSION_TTL_SEC });
+      return { address: r.address, expiresAt: r.expiresAt };
+    } catch (e) {
+      if (e instanceof AuthError) throw new HttpError(e.status, e.code, e.message);
+      throw e;
+    }
+  });
   app.get("/api/v1/auth/me", async (req) => {
     if (!req.sessionAddress) throw new HttpError(401, "SESSION_EXPIRED", "Your session ended. Sign in again with QoreX.");
     return { address: req.sessionAddress };

@@ -2,8 +2,8 @@
 // the account's ML-DSA key must be registered with proof of possession. Sessions are signed random ids.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { and, eq, lt } from "drizzle-orm";
-import { createSiwqMessage, parseSiwqMessage, type SiwqSignature } from "@qorechain/qoresign";
-import { verifySiwqWithChain } from "@qorechain/qoresign/network";
+import { createSiwqMessage, parseSiwqMessage, type MessageSignature, type SiwqSignature } from "@qorechain/qoresign";
+import { verifyMessageWithChain, verifySiwqWithChain } from "@qorechain/qoresign/network";
 import type { Db } from "../db/index.js";
 import { nonces, sessions } from "../db/schema.js";
 import type { Config } from "../config.js";
@@ -20,7 +20,7 @@ const ALNUM = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 const randAlnum = (n: number) => Array.from(randomBytes(n), (b) => ALNUM[b % ALNUM.length]).join("");
 
 export class AuthService {
-  constructor(private db: Db, private cfg: Config, private now: () => number = () => Math.floor(Date.now() / 1000), private verifyImpl: typeof verifySiwqWithChain = verifySiwqWithChain) {}
+  constructor(private db: Db, private cfg: Config, private now: () => number = () => Math.floor(Date.now() / 1000), private verifyImpl: typeof verifySiwqWithChain = verifySiwqWithChain, private verifyMsgImpl: typeof verifyMessageWithChain = verifyMessageWithChain) {}
   get domain(): string { return new URL(this.cfg.KILN_PUBLIC_URL).host; }
 
   issueNonce(address?: string): { nonce: string; domain: string; chainId: string; uri: string; issuedAt: string; expirationTime: string; statement: string; message?: string } {
@@ -50,6 +50,33 @@ export class AuthService {
       proven = r.possessionProven;
     } catch (e) {
       throw new AuthError("SIWQ_INVALID", `Sign-in check failed: ${(e as Error).message.split("\n")[0]}`);
+    }
+    if (!proven) throw new AuthError("KEY_NOT_PROVEN", "Your key was registered without proof of possession, so Kiln can't trust it. Rotate it in QoreX or use another account.", 403);
+    const id = randomBytes(32).toString("hex");
+    const t = this.now();
+    this.db.insert(sessions).values({ id, address: fields.address, createdAt: t, expiresAt: t + SESSION_TTL_SEC }).run();
+    return { address: fields.address, cookie: this.sign(id), expiresAt: t + SESSION_TTL_SEC };
+  }
+
+  /**
+   * Sign-in with a QoreX `signArbitrary` signature over the SIWQ text (V-24 fallback): the message is signed as
+   * "qorechain-msg-v1|chain|text", and both layers are verified against the key registered on chain.
+   */
+  async verifyMessageSignature(message: string, signature: MessageSignature): Promise<{ address: string; cookie: string; expiresAt: number }> {
+    let fields;
+    try { fields = parseSiwqMessage(message); } catch { throw new AuthError("SIWQ_MALFORMED", "The sign-in message is malformed."); }
+    if (fields.domain !== this.domain || fields.chainId !== this.cfg.KILN_CHAIN_ID) throw new AuthError("SIWQ_DOMAIN", "This sign-in was made for another site or chain.");
+    if (fields.expirationTime && Date.parse(fields.expirationTime) < this.now() * 1000) throw new AuthError("NONCE_INVALID", "This sign-in link expired. Try again.");
+    const row = this.db.select().from(nonces).where(eq(nonces.nonce, fields.nonce)).get();
+    if (!row || row.used || this.now() - row.createdAt > NONCE_TTL_SEC) throw new AuthError("NONCE_INVALID", "This sign-in link expired or was already used. Try again.");
+    const claimed = this.db.update(nonces).set({ used: 1 }).where(and(eq(nonces.nonce, fields.nonce), eq(nonces.used, 0))).returning().get();
+    if (!claimed) throw new AuthError("NONCE_INVALID", "This sign-in was already used.");
+    let proven: boolean;
+    try {
+      const r = await this.verifyMsgImpl({ chainId: this.cfg.KILN_CHAIN_ID, signer: fields.address, data: message, signature, rest: this.cfg.KILN_REST_URLS[0]! } as never);
+      proven = r.possessionProven;
+    } catch (e) {
+      throw new AuthError("SIGNATURE_INVALID", `Sign-in check failed: ${(e as Error).message.split("\n")[0]}`);
     }
     if (!proven) throw new AuthError("KEY_NOT_PROVEN", "Your key was registered without proof of possession, so Kiln can't trust it. Rotate it in QoreX or use another account.", 403);
     const id = randomBytes(32).toString("hex");
