@@ -8,3 +8,4 @@ spec/vectors
 evidence/evidence.json
 docs/audit
 .github
+contracts/test/fixtures

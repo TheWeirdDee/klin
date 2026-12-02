@@ -9,7 +9,9 @@ plans/
 .env.*
 !.env.example
 *.keystore
-keys/
+# secret key folders only (apps/service/src/keys is source code)
+/keys/
+/secrets/
 *.pem
 *.mnemonic
 # media (video goes on YouTube only)
@@ -26,9 +28,12 @@ firmware/sdkconfig
 firmware/managed_components/
 *.wasm
 wasm/out/
-data/
+# runtime data only (contracts/test/fixtures/data holds committed test fixtures)
+/data/
+apps/service/data/
 coverage/
 playwright-report/
+test-results/
 cache/
 out/
 .pnpm-store/

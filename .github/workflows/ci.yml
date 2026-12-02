@@ -20,6 +20,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm wasm:build
       - run: pnpm --filter @kiln/console build
   contracts:
     runs-on: ubuntu-24.04
@@ -47,6 +48,7 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
       - run: pnpm install --frozen-lockfile
       - run: ./scripts/setup-contracts.sh
+      - run: pnpm wasm:build
       - run: pnpm --filter @kiln/console build
       - run: pnpm --filter @kiln/console exec playwright install --with-deps chromium
       - run: pnpm --filter @kiln/console e2e
