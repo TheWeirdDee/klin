@@ -246,8 +246,8 @@ size_t kiln_state_json(const kiln_state_t *st, char *out, size_t cap) {
                      "\"setVersion\":%u,\"threshold\":%u,\"members\":%u,\"installedCounter\":%u,\"hasBeacon\":%d,"
                      "\"beaconSeq\":%llu,\"latestCounter\":%u,\"paused\":%d,\"epoch\":%u,\"beaconExpires\":%llu,"
                      "\"revokedCount\":%u}",
-                     st->chain, reg, fleet, st->name, st->has_set, st->set_version, st->threshold, st->n,
-                     st->installed_counter, st->has_beacon, (unsigned long long)st->beacon_seq, st->latest_counter,
-                     st->paused, st->epoch, (unsigned long long)st->beacon_expires, st->n_revoked);
+                     st->chain, reg, fleet, st->name, st->has_set, (unsigned)st->set_version, st->threshold, st->n,
+                     (unsigned)st->installed_counter, st->has_beacon, (unsigned long long)st->beacon_seq, (unsigned)st->latest_counter,
+                     st->paused, (unsigned)st->epoch, (unsigned long long)st->beacon_expires, (unsigned)st->n_revoked);
     return (n > 0 && (size_t)n < cap) ? (size_t)n : 0;
 }

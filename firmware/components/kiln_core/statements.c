@@ -477,7 +477,7 @@ static int parse_release(const uint8_t *data, size_t len, kiln_release_stmt_t *s
     NEED(p_u32(v, n, &s->epoch));
     NEED(c.p != c.end);
     char want[256];
-    int wl = snprintf(want, sizeof want, "approve %s %s (counter %u) for %s", s->project, s->version, s->counter,
+    int wl = snprintf(want, sizeof want, "approve %s %s (counter %u) for %s", s->project, s->version, (unsigned)s->counter,
                       s->d.name);
     NEED(wl < 0 || (size_t)wl != summary_len || memcmp(want, summary, summary_len) != 0);
     if (strict_target && strcmp(s->target, "esp32c3") != 0) return KILN_E_PARSE;

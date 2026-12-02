@@ -35,3 +35,6 @@ out/
 contracts/lib/
 third_party/
 firmware/components/kiln_core/test/build/
+firmware/sdkconfig.fleet
+firmware/sdkconfig.old
+firmware/build-142/

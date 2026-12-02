@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.22)
+# Firmware version shown in the app descriptor (esp_app_desc_t.version). Override per build with KILN_FW_VERSION.
+if(DEFINED ENV{KILN_FW_VERSION})
+    set(PROJECT_VER "$ENV{KILN_FW_VERSION}")
+else()
+    set(PROJECT_VER "1.0.0")
+endif()
+set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/components")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(kiln-demo-sensor)
