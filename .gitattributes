@@ -3,3 +3,5 @@
 *.bin binary
 *.pdf binary
 *.wasm binary
+# Evidence files are raw captures (the QEMU UART log keeps the device's CRLF): never convert them.
+evidence/** -text
