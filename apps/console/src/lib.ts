@@ -47,3 +47,29 @@ export const store = {
 export const b64ToBytes = (b: string): Uint8Array => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 export const bytesToB64 = (u: Uint8Array): string => { let s = ""; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
 export const EXPLORER = "https://explore.qore.network";
+
+// ---- address helpers (bech32 qor1 <-> 20-byte hex) without a dependency
+const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+const polymod = (values: number[]): number => {
+  const G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  let chk = 1;
+  for (const v of values) { const b = chk >> 25; chk = ((chk & 0x1ffffff) << 5) ^ v; for (let i = 0; i < 5; i++) if ((b >> i) & 1) chk ^= G[i]!; }
+  return chk;
+};
+export function qorFrom0x(a: string, hrp = "qor"): string {
+  const bytes = a.replace(/^0x/, "").match(/../g)!.map((h) => parseInt(h, 16));
+  let acc = 0, bits = 0; const data: number[] = [];
+  for (const b of bytes) { acc = (acc << 8) | b; bits += 8; while (bits >= 5) { bits -= 5; data.push((acc >> bits) & 31); acc &= (1 << bits) - 1; } }
+  if (bits) data.push((acc << (5 - bits)) & 31);
+  const hrpExp = [...hrp].map((c) => c.charCodeAt(0) >> 5).concat([0], [...hrp].map((c) => c.charCodeAt(0) & 31));
+  const mod = polymod([...hrpExp, ...data, 0, 0, 0, 0, 0, 0]) ^ 1;
+  const check = Array.from({ length: 6 }, (_, i) => (mod >> (5 * (5 - i))) & 31);
+  return hrp + "1" + [...data, ...check].map((d) => CHARSET[d]).join("");
+}
+export function addr0xFrom(a: string): string {
+  if (a.startsWith("0x")) return a.toLowerCase();
+  const data = a.slice(a.lastIndexOf("1") + 1, -6).split("").map((c) => CHARSET.indexOf(c));
+  let acc = 0, bits = 0; const out: number[] = [];
+  for (const v of data) { acc = (acc << 5) | v; bits += 5; while (bits >= 8) { bits -= 8; out.push((acc >> bits) & 255); acc &= (1 << bits) - 1; } }
+  return "0x" + out.map((b) => b.toString(16).padStart(2, "0")).join("");
+}
