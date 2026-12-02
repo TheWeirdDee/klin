@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /v1/
-Sitemap: https://kiln.example/sitemap.xml
+Sitemap: https://kiln-production-408f54cd.up.railway.app/sitemap.xml
