@@ -208,7 +208,7 @@ Kiln is built on these open-source projects and QoreChain kits:
   [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev).
 - **Tooling:** TypeScript, Vitest, Playwright with axe-core, ESLint, Prettier and tsx.
 
-Third-party notices are in [NOTICE](NOTICE). How AI was used to build Kiln is in [docs/AI_USAGE.md](docs/AI_USAGE.md).
+Third-party notices are in [NOTICE](NOTICE). How AI was used to build Kiln is in [AI_USAGE.md](AI_USAGE.md).
 
 ## Licence
 
