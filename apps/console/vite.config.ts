@@ -8,4 +8,5 @@ export default defineConfig({
   preview: { port: 4173, proxy: { "/api": "http://localhost:8787", "/v1": "http://localhost:8787", "/healthz": "http://localhost:8787" } },
   build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 700 },
   worker: { format: "es" },
+  test: { exclude: ["e2e/**", "node_modules/**", "dist/**"] },
 });
