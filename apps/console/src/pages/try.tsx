@@ -58,7 +58,10 @@ export function TryPage() {
       const base = ready.length ? ready[ready.length - 1]!.counter - 1 : 0;
       await dev.current.setInstalled(saved > 0 ? saved : Math.max(0, base));
       const st = (await dev.current.state()) as { installedCounter: number };
-      setStatus({ version: saved > 0 ? "restored" : "factory image", counter: st.installedCounter });
+      setStatus({
+        version: saved > 0 ? "the release kept from your last visit" : "factory image",
+        counter: st.installedCounter,
+      });
       setLoad({ s: "ready", demo });
     } catch (e) {
       const m = (e as Error).message;

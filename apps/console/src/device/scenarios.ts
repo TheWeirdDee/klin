@@ -168,7 +168,10 @@ export function describe(
     case "E_ROLLBACK":
       return {
         result: "REFUSED",
-        reason: `counter ${extra?.counter ?? "?"} is not newer than ${extra?.running ?? "?"} (E_ROLLBACK)`,
+        reason:
+          extra?.counter !== undefined && extra.counter === extra.running
+            ? `counter ${extra.counter} is already installed; reset the device to install it again (E_ROLLBACK)`
+            : `counter ${extra?.counter ?? "?"} is not newer than ${extra?.running ?? "?"} (E_ROLLBACK)`,
       };
     case "E_REVOKED":
       return {
@@ -258,21 +261,38 @@ export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Prom
     const v = await d.acceptRelease(enc.encode(older.data), sigs(older.approvals), nowSec());
     return done(v.code, { counter: older.counter, running });
   }
+  // Attack scenarios check one property each. If the device already runs this release, the counter check would refuse
+  // first (E_ROLLBACK) and hide the property under test, so put the virtual device just below it for the check and
+  // restore its real state afterwards. The step is shown in the log.
+  const below = async (counter: number): Promise<number> => {
+    const before = (await state()).installedCounter;
+    if (before >= counter) {
+      await d.setInstalled(counter - 1);
+      steps.push(`Device set to counter ${counter - 1} for this check, so the counter doesn't decide it`);
+    }
+    return before;
+  };
   if (id === "one-signature") {
+    const before = await below(latest.counter);
     const only = [...latest.approvals].sort((a, b) => b.idx - a.idx)[0]!;
     steps.push(
       `Offered ${latest.version} with only the signature of ${demo.memberNames[only.address.toLowerCase()] ?? only.address.slice(0, 10)}`,
     );
     const v = await d.acceptRelease(enc.encode(latest.data), sigs([only]), nowSec());
-    return done(v.code, { have: v.have, need: v.need });
+    await d.setInstalled(before);
+    return done(v.code, { have: v.have, need: v.need, counter: latest.counter, running: before });
   }
   // approved / modified-byte: quorum first, then the real artifact
+  const restore = id === "modified-byte" ? await below(latest.counter) : undefined;
   const running = (await state()).installedCounter;
   steps.push(
     `Offered ${latest.version} (counter ${latest.counter}) with ${latest.approvals.length} approvals`,
   );
   const v = await d.acceptRelease(enc.encode(latest.data), sigs(latest.approvals), nowSec());
-  if (v.code !== "OK") return done(v.code, { counter: latest.counter, running, have: v.have, need: v.need });
+  if (v.code !== "OK") {
+    if (restore !== undefined) await d.setInstalled(restore);
+    return done(v.code, { counter: latest.counter, running, have: v.have, need: v.need });
+  }
   steps.push(`Quorum verified in ${Math.max(1, Math.round(d.lastMs))} ms (browser WebAssembly)`);
   let img = await fetchImage(latest);
   steps.push(`Downloaded ${img.length} bytes of the real image`);
@@ -282,6 +302,7 @@ export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Prom
     steps.push("Changed one byte");
   }
   const h = await d.checkImage(img);
+  if (restore !== undefined) await d.setInstalled(restore);
   if (h !== "OK") return done(h);
   const c = await d.install();
   steps.push("Hash matched; counter advanced");
