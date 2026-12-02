@@ -10,9 +10,16 @@ export function beaconKey(seedHex: string, fleetHex: string, generation = 0): Pq
   const seed = hkdf(sha256, fromHex(seedHex), fromHex(fleetHex), statementBytes(info), 32);
   return pqKeyFromSeed(seed);
 }
-export const beaconKeyHash = (seedHex: string, fleetHex: string, generation = 0): string => toHex(sha256(beaconKey(seedHex, fleetHex, generation).publicKey));
+export const beaconKeyHash = (seedHex: string, fleetHex: string, generation = 0): string =>
+  toHex(sha256(beaconKey(seedHex, fleetHex, generation).publicKey));
 
 /** AES-256-GCM key for epoch secrets at rest, derived from KILN_EPOCH_MASTER_SEED_HEX. */
 export function epochAtRestKey(masterHex: string): Uint8Array {
-  return hkdf(sha256, fromHex(masterHex), statementBytes("kiln"), statementBytes("kiln/epoch-at-rest/v1"), 32);
+  return hkdf(
+    sha256,
+    fromHex(masterHex),
+    statementBytes("kiln"),
+    statementBytes("kiln/epoch-at-rest/v1"),
+    32,
+  );
 }

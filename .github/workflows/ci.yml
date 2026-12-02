@@ -29,7 +29,8 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
       - run: ./scripts/setup-contracts.sh
       - run: cd contracts && forge test
-      - run: cd contracts && forge snapshot --check
+      # Fuzz/invariant gas averages change with the random seed, so only deterministic tests are compared.
+      - run: cd contracts && forge snapshot --check --no-match-contract "FuzzTest|InvariantTest"
   firmware-host:
     runs-on: ubuntu-24.04
     steps:
