@@ -13,6 +13,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "wasm:build": "./wasm/build.sh",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "dev": "pnpm -r --parallel dev",

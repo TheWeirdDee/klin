@@ -36,6 +36,7 @@ static int verify_adapter(const uint8_t sig[KILN_SIG_LEN], const uint8_t *msg, s
     return kiln_mldsa87_verify(sig, KILN_SIG_LEN, msg, msglen, pk);
 }
 
+#ifndef KILN_VERIFY_ONLY
 int kiln_mldsa87_keypair(uint8_t pk[KILN_PK_LEN], uint8_t sk[KILN_SK_LEN], const uint8_t seed[KILN_SEED_LEN]) {
     return mldsa87_keypair_internal(pk, sk, seed);
 }
@@ -46,6 +47,7 @@ int kiln_mldsa87_sign(uint8_t sig[KILN_SIG_LEN], const uint8_t *msg, size_t msgl
     static const uint8_t rnd[32] = {0};
     return mldsa87_signature_internal(sig, msg, msglen, pre, 2, rnd, sk, 0);
 }
+#endif
 
 const kiln_crypto_t *kiln_crypto_default(void) {
     static const kiln_crypto_t c = {kiln_sha256, verify_adapter};
