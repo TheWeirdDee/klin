@@ -137,7 +137,9 @@ function Tiles() {
       </li>
       <li className="border border-line rounded bg-panel p-4">
         <p className="text-3xl font-semibold mono">{live ? live.devicesWithReceipts : "—"}</p>
-        <p className="text-sm mt-1">devices reporting signed install receipts</p>
+        <p className="text-sm mt-1">
+          devices reporting signed install receipts (contract support only; device side not built yet)
+        </p>
         {!live && <p className="text-sm text-muted">{q.isLoading ? "Loading…" : "Not measured yet."}</p>}
       </li>
     </ul>
@@ -151,7 +153,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "What hardware does it need?",
-    "An ESP32-C3 running the Kiln OTA agent (ESP-IDF v6). The demo runs the same firmware in Espressif's QEMU emulator. We have not tested on physical hardware yet, so we make no claim about hardware timings. ESP32's ROM secure boot still uses classical signatures; Kiln adds the quorum check on top of the app update path.",
+    "An ESP32-C3 running the Kiln OTA agent (ESP-IDF v6). The firmware was tested in Espressif's QEMU emulator; the /try demo runs its C verification core in WebAssembly. We have not tested on physical hardware yet, so we make no claim about hardware timings. ESP32's ROM secure boot still uses classical signatures; Kiln adds the quorum check on top of the app update path.",
   ],
   [
     "What if a maintainer key is lost or stolen?",
@@ -159,7 +161,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "How much do I have to trust the Kiln service?",
-    "For authenticity, not at all: it can't approve releases, change sets or forge receipts. It can delay updates or withhold newer fleet status until the status expires. The beacon signing key is an online role that only proves freshness. Sealed (encrypted) releases are designed (the service would hold the fleet's epoch keys and could read those images) but are not in this build.",
+    "For authenticity, not at all: it can't approve releases, change sets or forge receipts. It can delay updates or withhold newer fleet status until the status expires. Devices trust its signed fleet status for freshness, revocations and pauses, so a compromised beacon signing key could hide a revocation or a pause; it still can't authorise new firmware. Sealed (encrypted) releases are designed (the service would hold the fleet's epoch keys and could read those images) but are not in this build.",
   ],
   [
     "Where is the post-quantum part?",
@@ -192,8 +194,9 @@ export function Landing() {
           </h1>
           <p className="text-lg text-muted mt-5 max-w-[56ch]">
             With Kiln, every device checks that a quorum of your maintainers — say 2 of 3 — signed the exact
-            firmware image before it installs. If a key leaks, it can't push anything alone. If a key is lost,
-            your quorum replaces it on QoreChain and every device follows, without a reflash.
+            firmware image before it installs. If a key leaks, it can't push anything alone. If a key is lost
+            or compromised, a surviving quorum of your maintainers can replace it on QoreChain and every
+            device follows, without a reflash.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <LinkButton to="/try">Watch a device refuse a forged update →</LinkButton>
@@ -210,8 +213,9 @@ export function Landing() {
         <Diagram />
       </section>
       <p className="mx-auto max-w-6xl px-4 sm:px-6 text-sm text-muted -mt-4 mb-10">
-        The demo device is an emulated ESP32-C3 (Espressif QEMU) running the same firmware that flashes to
-        real hardware.
+        The interactive demo runs Kiln's C verification core in WebAssembly in your browser. The ESP32-C3
+        firmware built on that core was tested separately in Espressif's QEMU emulator, not on physical
+        hardware.
       </p>
 
       <section className="mx-auto max-w-6xl px-4 sm:px-6 pb-14" aria-labelledby="proof">
@@ -327,6 +331,12 @@ export function Landing() {
                 </tbody>
               </table>
             </div>
+            <p className="text-sm text-muted mt-3">
+              Threshold signing and key rotation are not new: TUF and Uptane have both. What Kiln adds is the
+              combination of post-quantum (ML-DSA-87) maintainer signatures, signing keys registered and
+              checked on chain, a configurable quorum, verification on the microcontroller itself, and key
+              replacement without a bootloader reflash, under the trust assumptions in the threat model.
+            </p>
           </div>
         </div>
       </section>
@@ -378,9 +388,9 @@ I (20015) kiln: self-test OK — marked valid`}</pre>
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-6 list-none p-0">
             {[
               "Build your firmware as usual. Kiln turns the .bin into a release.",
-              "Each maintainer approves it in QoreX. Approvals are checked on QoreChain.",
-              "Each device checks the quorum itself, then installs. It never goes back to an older version.",
-              "Lose or leak a key? Your quorum swaps it. Devices follow without a reflash.",
+              "Each maintainer signs the release with an ML-DSA-87 key (the live testnet approvals used the Kiln CLI). Approvals are checked on QoreChain.",
+              "Each device checks the quorum itself, then installs. It refuses releases older than the one it has (anti-rollback); falling back to the previous slot after a failed self-test is not tested yet.",
+              "Lose or leak a key? As long as a quorum of the old keys survives, it swaps the key. Devices follow without a reflash.",
             ].map((t, i) => (
               <li key={i} className="border border-line rounded bg-panel p-4">
                 <span className="mono text-accent font-semibold">0{i + 1}</span>
@@ -398,8 +408,10 @@ I (20015) kiln: self-test OK — marked valid`}</pre>
         <div className="grid gap-4 md:grid-cols-2 mt-6">
           <Panel title="Checked on chain">
             <p className="text-muted">
-              Every approval, revocation, pause, set change, enrolment and receipt is a signed statement. The
-              KilnRegistry contract verifies it with the <span className="mono">pqcVerify</span> precompile (
+              Every approval, revocation, pause and set change is a signed statement. (The contract also
+              accepts device enrolments and install receipts, but the device side of those is not built yet.)
+              The KilnRegistry contract verifies it with the <span className="mono">pqcVerify</span>{" "}
+              precompile (
               <a
                 className="underline"
                 href={`${GH}/blob/main/contracts/src/PqcPrecompiles.sol`}
@@ -425,10 +437,11 @@ I (20015) kiln: self-test OK — marked valid`}</pre>
               </a>
             </p>
           </Panel>
-          <Panel title="Signed in QoreX">
+          <Panel title="Signed statements">
             <p className="text-muted">
-              Maintainers see the exact statement text in QoreX and sign it with{" "}
-              <span className="mono">signArbitrary</span> (ML-DSA-87). The statement names the chain,
+              Maintainers sign the exact statement text with ML-DSA-87 keys. The live testnet approvals were
+              made with the Kiln CLI; signing in the QoreX wallet (<span className="mono">signArbitrary</span>
+              ) is wired in the console but not yet verified end to end. The statement names the chain,
               registry, fleet, set version, image hash and counter, so it can't be reused elsewhere.
             </p>
           </Panel>

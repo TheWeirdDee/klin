@@ -43,6 +43,10 @@ export function ConnectModal({ open, onOpenChange }: { open: boolean; onOpenChan
         {wallet.state !== "ready" && msg && (
           <Banner tone={wallet.state === "refused" ? "neutral" : "warn"}>{msg}</Banner>
         )}
+        <Banner tone="neutral">
+          Testnet prototype: signing with the QoreX wallet has not been verified end to end yet. The live
+          approvals on QoreChain were signed with the kiln CLI (same ML-DSA-87 keys and statement format).
+        </Banner>
         <ol className="list-decimal pl-5 space-y-1 text-muted">
           <li>QoreX detects Kiln and asks you to enable the testnet (diana).</li>
           <li>You sign a sign-in message (ML-DSA-87). Nothing is sent to the chain.</li>
