@@ -1,0 +1,123 @@
+{
+  "measured": true,
+  "generatedAt": "2026-12-02T18:58:42.390Z",
+  "environment": {
+    "Chain": "qorechain-diana (testnet), EVM chain id 9800",
+    "Registry": "0x2f7a147e676c0b983e64bcde0a49d69b418eb81e",
+    "Fleet": "43c12d5060440f95",
+    "Live-loop device": "real kiln_core compiled to WebAssembly (not hardware)",
+    "QEMU run": "ESP32-C3 firmware in Espressif QEMU 9.2.2 against a local EVM with precompile test doubles (evidence/qemu/e2e-uart.log)"
+  },
+  "runs": [
+    {
+      "id": "L1",
+      "name": "Create the Pond Sensors fleet (2 of 3), genesis signed by all three maintainers",
+      "target": "diana (live)",
+      "expected": "FleetCreated, threshold 2",
+      "n": 1,
+      "passed": 1,
+      "misses": [],
+      "txs": [
+        "0x6ecba75795624672867288871026408988944b437c775ad4d3ea474abd2c4bdf"
+      ]
+    },
+    {
+      "id": "L2",
+      "name": "Release proposed with approval 1 of 2; device attempts the install",
+      "target": "diana (live) + WebAssembly device",
+      "expected": "E_QUORUM (1 of 2)",
+      "n": 1,
+      "passed": 1,
+      "misses": [],
+      "txs": [
+        "0xd9163ecf97e9a1ae8c8c4b798d3bfae2f5751b7d401d300e9e5e71e0afed6757"
+      ]
+    },
+    {
+      "id": "L3",
+      "name": "Second approval recorded, release Ready; beacon issued; device attempts the install",
+      "target": "diana (live) + WebAssembly device",
+      "expected": "OK (2 of 2)",
+      "n": 1,
+      "passed": 1,
+      "misses": [],
+      "txs": [
+        "0xb094862b58ad51a4ff4cdae054b9c3445677469edd8d5f622ee3fb6aa335ba88"
+      ]
+    },
+    {
+      "id": "Q1",
+      "name": "Firmware refuses a one-approval release (4 polls), installs at two approvals, boots into ota_1, self-test OK",
+      "target": "QEMU ESP32-C3 + local EVM (doubles)",
+      "expected": "E_QUORUM x4 then INSTALLED, self-test OK",
+      "n": 1,
+      "passed": 1,
+      "misses": []
+    },
+    {
+      "id": "B1",
+      "name": "Browser /try: one signature, one byte changed, approved, older, revoked, replayed status",
+      "target": "Chromium + WebAssembly device, local seeded fleet",
+      "expected": "E_QUORUM, E_HASH, install, E_ROLLBACK, E_REVOKED, E_BEACON_REPLAY",
+      "n": 6,
+      "passed": 6,
+      "misses": []
+    }
+  ],
+  "gas": {
+    "createFleet (3 ML-DSA-87 verifications)": {
+      "median": 1061447,
+      "min": 1061447,
+      "max": 1061447,
+      "n": 1
+    },
+    "proposeRelease with first approval (1 verification)": {
+      "median": 482534,
+      "min": 482534,
+      "max": 482534,
+      "n": 1
+    },
+    "approve second signer, release Ready (1 verification)": {
+      "median": 342062,
+      "min": 342062,
+      "max": 342062,
+      "n": 1
+    }
+  },
+  "device": {
+    "imageBytes": 572576
+  },
+  "onchain": [
+    {
+      "label": "KilnStatements deployed",
+      "tx": "0xe521bb116e1a82e7e1ef792348f32b9e04de4d5658802aa24af83ce5e0a7a032",
+      "link": "https://explore.qore.network/tx/E521BB116E1A82E7E1EF792348F32B9E04DE4D5658802AA24AF83CE5E0A7A032"
+    },
+    {
+      "label": "KilnRegistry deployed",
+      "tx": "0x4309f39ec273c61a44e86366d4f1af71547a5c34cc9ffbd3d9db43f8136673af",
+      "link": "https://explore.qore.network/tx/4309F39EC273C61A44E86366D4F1AF71547A5C34CC9FFBD3D9DB43F8136673AF"
+    },
+    {
+      "label": "Fleet created",
+      "tx": "0x6ecba75795624672867288871026408988944b437c775ad4d3ea474abd2c4bdf",
+      "link": "https://explore.qore.network/tx/6ECBA75795624672867288871026408988944B437C775AD4D3EA474ABD2C4BDF"
+    },
+    {
+      "label": "Release proposed, approval 1",
+      "tx": "0xd9163ecf97e9a1ae8c8c4b798d3bfae2f5751b7d401d300e9e5e71e0afed6757",
+      "link": "https://explore.qore.network/tx/D9163ECF97E9A1AE8C8C4B798D3BFAE2F5751B7D401D300E9E5E71E0AFED6757"
+    },
+    {
+      "label": "Approval 2, release Ready",
+      "tx": "0xb094862b58ad51a4ff4cdae054b9c3445677469edd8d5f622ee3fb6aa335ba88",
+      "link": "https://explore.qore.network/tx/B094862B58AD51A4FF4CDAE054B9C3445677469EDD8D5F622EE3FB6AA335BA88"
+    }
+  ],
+  "limitations": [
+    "Each live scenario ran once (n = 1); these are demonstrations, not statistics.",
+    "The live-loop device is the WebAssembly build of the device core, not an ESP32. The ESP32 firmware ran only in QEMU against a local EVM.",
+    "All three maintainer keys belong to one person in this demo.",
+    "No verification timings on hardware were measured, and no audit has been performed."
+  ]
+}

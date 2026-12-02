@@ -15,8 +15,8 @@
   keys are held by different people.
 * **Availability is not protected.** A malicious relay can refuse to forward.
 * **No audit has been done.** See `AUDIT.md`. The contract and C code have been tested and fuzzed by their author only.
-* **Precompiles were tested through doubles.** The only evidence for real ML-DSA verification on chain is the live checks
-  recorded in `EVIDENCE.md` (none yet for deployed contracts).
+* **The unit tests use precompile doubles.** Real ML-DSA-87 verification on diana is evidenced separately: `pqcVerify` probes
+  (row 7) and the live loop (rows 9 to 11), where the deployed registry accepted real maintainer signatures. That run is one fleet, once.
 * **QoreX signing shape is unverified.** The `signArbitrary` response shape could not be confirmed against a real wallet;
   the console treats it defensively and CI uses a test double.
 * **QEMU is not hardware.** Emulated timings are not hardware timings, and flash wear, brown-out and radio behaviour are untested.

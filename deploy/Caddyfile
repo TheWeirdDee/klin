@@ -1,0 +1,9 @@
+# Replace kiln.example.com with your domain. Caddy obtains the certificate automatically.
+kiln.example.com {
+	encode gzip
+	@api path /api/* /v1/* /healthz
+	reverse_proxy @api kiln:8787
+	root * /srv/console
+	try_files {path} /index.html
+	file_server
+}
