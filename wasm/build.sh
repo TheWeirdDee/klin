@@ -3,7 +3,7 @@
 # Usage: ./wasm/build.sh [output-dir]   (default wasm/out; the console build copies from there)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-./scripts/fetch-crypto.sh >/dev/null
+bash scripts/fetch-crypto.sh >/dev/null
 OUT="${1:-wasm/out}"
 IMAGE="emscripten/emsdk:3.1.74"
 mkdir -p "$OUT"
