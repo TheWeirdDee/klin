@@ -41,8 +41,7 @@ export function registerAuth(app: FastifyInstance, s: Services): void {
     }
   });
   app.get("/api/v1/auth/me", async (req) => {
-    if (!req.sessionAddress) throw new HttpError(401, "SESSION_EXPIRED", "Your session ended. Sign in again with QoreX.");
-    return { address: req.sessionAddress };
+    return { address: req.sessionAddress ?? null }; // anonymous visitors get 200 with no address (no console noise)
   });
   app.post("/api/v1/auth/logout", async (req, reply) => {
     s.auth.logout(req.cookies["kiln_session"]);

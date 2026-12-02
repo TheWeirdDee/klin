@@ -92,7 +92,7 @@ async function authed(service: string, opts: Flags): Promise<{ api: Api; signer:
   const cookie = loadCookie(service);
   if (cookie) {
     const probe = new Api(service, cookie);
-    try { const me = await probe.get<{ address: string }>("/api/v1/auth/me"); if (me.address === signer.address) return { api: probe, signer }; } catch { /* sign in again */ }
+    try { const me = await probe.get<{ address: string | null }>("/api/v1/auth/me"); if (me.address === signer.address) return { api: probe, signer }; } catch { /* sign in again */ }
   }
   const r = await doLogin(service, opts);
   return { api: r.api, signer };

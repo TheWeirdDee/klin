@@ -10,7 +10,9 @@ import { createPublicClient, createWalletClient, defineChain, encodeFunctionData
 import { privateKeyToAccount } from "viem/accounts";
 import { sha256 } from "@noble/hashes/sha2.js";
 import pino from "pino";
-import { pqKeyFromSeed, pqSign, messagePqSignBytes } from "@qorechain/qoresign";
+import { pqKeyFromSeed, pqSign, messagePqSignBytes, deriveClassicalKey, addressFromPublicKey, type ClassicalKey } from "@qorechain/qoresign";
+import { entropyToMnemonic } from "@scure/bip39";
+import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { qoreAddresses } from "@qorechain/sdk";
 import { RestPool, Registry } from "@kiln/chain";
 import { toHex, statementBytes } from "@kiln/core";
@@ -33,11 +35,14 @@ const PRECOMPILE_VERIFY = "0x0000000000000000000000000000000000000a01" as Addres
 const PRECOMPILE_STATUS = "0x0000000000000000000000000000000000000a02" as Address;
 const ANVIL_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80" as Hex; // anvil's well-known account #0
 
-export interface Actor { name: string; address: Address; qor1: string; pk: Uint8Array; sk: Uint8Array; keyHash: string }
+export interface Actor { name: string; address: Address; qor1: string; pk: Uint8Array; sk: Uint8Array; keyHash: string; classical: ClassicalKey; mnemonic: string }
 export const actor = (name: string): Actor => {
+  // a real eth-native account (so QoreX-style classical + ML-DSA message signatures verify offline) with its own ML-DSA key
+  const mnemonic = entropyToMnemonic(sha256(statementBytes(`svc-test-mnemonic/${name}`)), wordlist);
+  const classical = deriveClassicalKey({ mnemonic, type: "eth_secp256k1" });
+  const a = addressFromPublicKey(classical.publicKey, "eth_secp256k1");
   const kp = pqKeyFromSeed(sha256(statementBytes(`svc-test/${name}`)));
-  const addr = ("0x" + toHex(sha256(statementBytes(`svc-test-addr/${name}`))).slice(0, 40)) as Address;
-  return { name, address: addr, qor1: qoreAddresses({ evm: addr }).cosmos, pk: kp.publicKey, sk: kp.secretKey, keyHash: toHex(sha256(kp.publicKey)) };
+  return { name, address: a.hex.toLowerCase() as Address, qor1: a.bech32, pk: kp.publicKey, sk: kp.secretKey, keyHash: toHex(sha256(kp.publicKey)), classical, mnemonic };
 };
 
 export class Harness {

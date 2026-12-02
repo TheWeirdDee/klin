@@ -145,6 +145,9 @@ importers:
         specifier: 3.24.1
         version: 3.24.1
     devDependencies:
+      '@scure/bip39':
+        specifier: 2.4.0
+        version: 2.4.0
       '@types/better-sqlite3':
         specifier: 7.6.12
         version: 7.6.12

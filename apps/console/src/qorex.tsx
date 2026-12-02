@@ -56,7 +56,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<string | null>(null);
 
   const refreshSession = useCallback(async () => {
-    try { setSession((await api<{ address: string }>("/api/v1/auth/me")).address); } catch { setSession(null); }
+    try { setSession((await api<{ address: string | null }>("/api/v1/auth/me")).address); } catch { setSession(null); }
   }, []);
   useEffect(() => { void refreshSession(); }, [refreshSession]);
   useEffect(() => {

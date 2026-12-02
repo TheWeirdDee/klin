@@ -73,7 +73,7 @@ export function Header({ marketing }: { marketing: boolean }) {
         <Link to="/" className="flex items-center gap-2 font-semibold text-lg min-h-[44px]" aria-label="Kiln home"><Mark /><span>Kiln</span></Link>
         <nav aria-label="Primary" className="hidden md:flex items-center ml-4 text-sm">{items}</nav>
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" onClick={toggle} className="min-w-[44px] min-h-[44px] text-muted hover:text-ink" aria-label="Switch colour theme"><span aria-hidden="true">◐</span></button>
+          <button type="button" onClick={toggle} className="min-w-[44px] min-h-[44px] text-muted hover:text-ink" aria-label="Switch colour theme"><span aria-hidden="true" className="text-xl">◐</span></button>
           {marketing && <Link to="/try" className="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded bg-accent text-accent-ink text-sm font-semibold">Try Kiln</Link>}
           {session
             ? <Button variant="secondary" onClick={() => void signOut()} aria-label={`Signed in as ${session}. Sign out`}><span className="mono">{shortAddr(session)}</span><span className="text-muted">· diana</span></Button>

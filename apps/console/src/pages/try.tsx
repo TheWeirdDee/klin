@@ -85,7 +85,7 @@ export function TryPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] mt-8">
         <div className="space-y-4">
-          <Panel title={<span className="mono text-base break-all">pond-sensor-07 (virtual){status ? ` · running ${status.version} · counter ${status.counter}` : ""}</span>}>
+          <Panel title={<span className="mono text-base">pond-sensor-07 (virtual){status ? ` · running ${status.version} · counter ${status.counter}` : ""}</span>}>
             {load.s === "loading" && <p role="status" className="text-muted">Loading the fleet from QoreChain data…</p>}
             {load.s === "error" && load.kind === "service" && <ErrorBox error={load.err} retry={() => void boot()} />}
             {load.s === "error" && load.kind === "wasm" && <p role="alert" className="text-bad">Your browser blocked WebAssembly, so the device can't start. Try another browser, or run the full device in QEMU: <span className="mono">./scripts/try-device.sh</span></p>}

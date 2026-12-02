@@ -91,12 +91,12 @@ export function available(demo: DemoData): Record<ScenarioId, string | null> {
 export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Promise<Outcome> {
   const t0 = performance.now();
   const steps: string[] = [];
+  const state = async () => (await d.state()) as { installedCounter: number };
   const done = async (code: DeviceCode, extra?: Parameters<typeof describe>[1], installed = false): Promise<Outcome> => {
     const { result, reason } = describe(code, extra);
     return { id, installed, code, line: `${result} — ${reason}`, reason, explain: EXPLAIN[code] ?? "", steps, ms: Math.round(performance.now() - t0) };
   };
   const ready = readyOnes(demo);
-  const state = async () => (await d.state()) as { installedCounter: number };
   const latest = ready[0];
 
   if (id === "replay") {
@@ -108,8 +108,11 @@ export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Prom
   }
   if (id === "revoked") {
     const rev = demo.releases.filter((r) => r.status === "revoked").sort((a, b) => b.counter - a.counter)[0]!;
+    const before = (await state()).installedCounter;
+    if (before >= rev.counter) { await d.setInstalled(rev.counter - 1); steps.push(`Device had not installed ${rev.version} yet (counter ${rev.counter - 1})`); }
     steps.push(`Offered ${rev.version} (counter ${rev.counter}) with its ${rev.approvals.length} approvals`);
     const v = await d.acceptRelease(enc.encode(rev.data), sigs(rev.approvals), nowSec());
+    await d.setInstalled(before);
     return done(v.code, { version: rev.version, counter: rev.counter });
   }
   if (!latest) return done("E_PARSE");
