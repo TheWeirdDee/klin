@@ -5,5 +5,5 @@ if(COMMAND idf_component_register)
                             INCLUDE_DIRS "include"
                             PRIV_INCLUDE_DIRS "." "${KILN_ROOT}/third_party/mldsa-native/mldsa"
                             REQUIRES kiln_core mbedtls)
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE KILN_SHA256_MBEDTLS=1 KILN_REDUCE_RAM=1)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE KILN_SHA256_PSA=1 KILN_REDUCE_RAM=1)
 endif()

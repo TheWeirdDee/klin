@@ -7,10 +7,11 @@
 
 #include "kiln_crypto.h"
 
-#ifdef KILN_SHA256_MBEDTLS
-#include "mbedtls/sha256.h"
+#ifdef KILN_SHA256_PSA
+#include "psa/crypto.h" /* mbedTLS 4 / TF-PSA-Crypto (ESP-IDF v6); psa_crypto_init() runs at boot */
 void kiln_sha256(const uint8_t *data, size_t len, uint8_t out[32]) {
-    mbedtls_sha256(data, len, out, 0);
+    size_t l = 0;
+    (void)psa_hash_compute(PSA_ALG_SHA_256, data, len, out, 32, &l);
 }
 #else
 #include "sha256.h" /* B-Con/crypto-algorithms (public domain), host and WASM builds */

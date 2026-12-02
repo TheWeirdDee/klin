@@ -1,0 +1,2 @@
+# Physical ESP32-C3: Wi-Fi, flash encryption and NVS encryption are enabled by the operator (see docs/RUNBOOK.md).
+CONFIG_KILN_NET_WIFI=y

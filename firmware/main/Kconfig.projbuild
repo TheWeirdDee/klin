@@ -1,0 +1,44 @@
+menu "Kiln"
+    config KILN_FLEET_ID
+        string "Fleet ID (16 lowercase hex characters)"
+        default "0000000000000000"
+    config KILN_REGISTRY
+        string "KilnRegistry address (0x, lowercase)"
+        default "0x0000000000000000000000000000000000000000"
+    config KILN_CHAIN_ID
+        string "Chain ID the statements are bound to"
+        default "qorechain-diana"
+    config KILN_GENESIS_SET_SHA256
+        string "SHA-256 of the genesis maintainer-set statement (64 hex)"
+        default "0000000000000000000000000000000000000000000000000000000000000000"
+    config KILN_SERVICE_URL
+        string "Kiln service base URL (untrusted for authenticity)"
+        default "http://10.0.2.2:8787"
+    config KILN_CHECKIN_SEC
+        int "Check-in interval (seconds)"
+        default 60
+    config KILN_INITIAL_COUNTER
+        int "Anti-rollback counter of the factory image"
+        default 0
+    config KILN_NET_ETH
+        bool "Ethernet (OpenCores MAC, QEMU)"
+        default n
+    config KILN_NET_WIFI
+        bool "Wi-Fi (hardware)"
+        default n
+    choice KILN_TIME_SOURCE
+        prompt "Trusted time source"
+        default KILN_TIME_SNTP
+        config KILN_TIME_SNTP
+            bool "SNTP"
+        config KILN_TIME_BUILD
+            bool "Fixed boot time passed at build (reproducible, emulated)"
+    endchoice
+    config KILN_BUILD_UNIX_TIME
+        int "Unix time at build (KILN_TIME_BUILD only)"
+        default 0
+        depends on KILN_TIME_BUILD
+    config KILN_TEST_FAIL_SELFTEST
+        bool "TEST BUILD ONLY: the self-test always fails (exercises rollback)"
+        default n
+endmenu
