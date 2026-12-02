@@ -52,10 +52,12 @@ export class Harness {
   parts!: { relay: RelayQueue; indexer: Indexer; beacon: BeaconSigner; keys: KeyHealth; ctx: ChainCtx };
   actors = new Map<string, Actor>();
   now = 1796227200;
+  publicUrl = "https://kiln.test";
   private restTable = new Map<string, string>(); // qor1 -> base64 pubkey
 
-  static async start(opts: { port: number; now?: number } = { port: 18545 }): Promise<Harness> {
+  static async start(opts: { port: number; now?: number; publicUrl?: string } = { port: 18545 }): Promise<Harness> {
     const h = new Harness();
+    if (opts.publicUrl) h.publicUrl = opts.publicUrl;
     if (opts.now) h.now = opts.now;
     await h.boot(opts.port);
     return h;
@@ -84,7 +86,7 @@ export class Harness {
     this.db = openDb(":memory:");
     const cfg = ConfigSchema.parse({
       KILN_REST_URLS: "http://rest.test", KILN_EVM_RPC_URLS: this.url, KILN_REGISTRY_ADDRESS: this.registry, KILN_REGISTRY_DEPLOY_BLOCK: "0",
-      KILN_RELAYER_MNEMONIC: "x".repeat(30), KILN_BEACON_SEED_HEX: "11".repeat(32), KILN_EPOCH_MASTER_SEED_HEX: "22".repeat(32), KILN_PUBLIC_URL: "https://kiln.test",
+      KILN_RELAYER_MNEMONIC: "x".repeat(30), KILN_BEACON_SEED_HEX: "11".repeat(32), KILN_EPOCH_MASTER_SEED_HEX: "22".repeat(32), KILN_PUBLIC_URL: this.publicUrl,
       KILN_SESSION_SECRET: "s".repeat(40), KILN_DATA_DIR: this.dir, KILN_WRITE_RATE_PER_MIN: "1000", KILN_DISABLE_BACKGROUND: "1",
     }) as unknown as Config;
     (cfg as { registry: Address }).registry = this.registry.toLowerCase() as Address;

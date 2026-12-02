@@ -1,0 +1,17 @@
+{
+  "name": "@kiln/cli",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "kiln": "./src/bin.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run", "kiln": "tsx src/bin.ts" },
+  "dependencies": {
+    "@kiln/chain": "workspace:*",
+    "@kiln/core": "workspace:*",
+    "@noble/hashes": "2.4.0",
+    "@qorechain/qoresign": "0.2.0",
+    "@qorechain/sdk": "0.14.0",
+    "@scure/bip39": "2.4.0"
+  }
+}
