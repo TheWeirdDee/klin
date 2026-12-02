@@ -7,22 +7,26 @@ maintainers have each signed it with a post-quantum ML-DSA-87 key held in their 
 recorded on QoreChain testnet (`qorechain-diana`), and the device checks the quorum itself, before it writes a single byte
 to flash. A stolen server, a stolen build pipeline or one stolen maintainer key is not enough to ship malicious firmware.
 
+**Live:** [https://kiln-production-408f54cd.up.railway.app](https://kiln-production-408f54cd.up.railway.app) · **Try it with no wallet:** [https://kiln-production-408f54cd.up.railway.app/try](https://kiln-production-408f54cd.up.railway.app/try) · **Evidence:** [https://kiln-production-408f54cd.up.railway.app/evidence](https://kiln-production-408f54cd.up.railway.app/evidence) ·
+**Registry on diana:** `0x2f7a147e676c0b983e64bcde0a49d69b418eb81e` · **Audit:** [`docs/AUDIT.md`](docs/AUDIT.md)
+
 Category: Post-Quantum dApp, QoreChain Developer Fest. Licence: Apache-2.0. Network: **testnet only, never mainnet.**
 
 ## Status, stated plainly
 
-| Part                                                                         | State                                                                                                       |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Statement format, byte-exact vectors (TypeScript, C, Solidity agree)         | Done, `spec/`                                                                                               |
-| `KilnRegistry` contract, 44 Foundry tests incl. fuzz and invariants          | Done, runs against **test doubles** of the QoreChain precompiles                                            |
-| Service (relay, indexer, beacon signer, API, sign-in)                        | Done, 13 tests, runs against a local EVM                                                                    |
-| Device core in portable C (+ WASM build), host tests and fuzzers             | Done, 133 host assertions                                                                                   |
-| ESP32-C3 firmware in Espressif QEMU, real UART log                           | Done, `evidence/qemu/`                                                                                      |
-| Console (landing, `/try` virtual device, fleets, releases, verify, evidence) | Done, Playwright + axe pass                                                                                 |
-| Deployment to QoreChain diana, live loop                                     | Done: registry `0x2f7a147e676c0b983e64bcde0a49d69b418eb81e`, real hashes in `docs/EVIDENCE.md` rows 8 to 11 |
-| **QCAI audit**                                                               | Stage 1 (75/100) and Stage 2 (72/100) done; every finding answered in `docs/AUDIT.md`                       |
-| Real ESP32 hardware run                                                      | Not done. Only QEMU emulation, labelled as such                                                             |
-| Public hosting, video, submission form                                       | Not done                                                                                                    |
+| Part                                                                         | State                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Statement format, byte-exact vectors (TypeScript, C, Solidity agree)         | Done, `spec/`                                                                                                                                                                                            |
+| `KilnRegistry` contract, 44 Foundry tests incl. fuzz and invariants          | Done, runs against **test doubles** of the QoreChain precompiles                                                                                                                                         |
+| Service (relay, indexer, beacon signer, API, sign-in)                        | Done, 13 tests, runs against a local EVM                                                                                                                                                                 |
+| Device core in portable C (+ WASM build), host tests and fuzzers             | Done, 133 host assertions                                                                                                                                                                                |
+| ESP32-C3 firmware in Espressif QEMU, real UART log                           | Done, `evidence/qemu/`                                                                                                                                                                                   |
+| Console (landing, `/try` virtual device, fleets, releases, verify, evidence) | Done, Playwright + axe pass                                                                                                                                                                              |
+| Deployment to QoreChain diana, live loop                                     | Done: registry `0x2f7a147e676c0b983e64bcde0a49d69b418eb81e`, real hashes in `docs/EVIDENCE.md` rows 8 to 13                                                                                              |
+| **QCAI audit**                                                               | Stage 1 (75/100) and Stage 2 (72/100) done; every finding answered in `docs/AUDIT.md`                                                                                                                    |
+| Real ESP32 hardware run                                                      | Not done. Only QEMU emulation, labelled as such                                                                                                                                                          |
+| Public hosting                                                               | Done: [https://kiln-production-408f54cd.up.railway.app](https://kiln-production-408f54cd.up.railway.app) (Railway, one container; state rebuilt from the chain). All six `/try` scenarios verified on it |
+| Video, submission form                                                       | Not done                                                                                                                                                                                                 |
 
 Nothing in this repository claims a transaction hash, audit result or benchmark that was not produced. `docs/EVIDENCE.md`
 lists exactly what has and has not been run, and where the proof lives.
