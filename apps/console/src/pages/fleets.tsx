@@ -168,7 +168,7 @@ export function NewFleetPage() {
             {draft.data && (
               <>
                 <p className="font-medium mt-4">The exact text each maintainer signs</p>
-                <pre className="log-line bg-raised border border-line rounded p-3 overflow-x-auto max-h-64 m-0">{draft.data.data}</pre>
+                <pre tabIndex={0} className="log-line bg-raised border border-line rounded p-3 overflow-x-auto max-h-64 m-0">{draft.data.data}</pre>
                 <ul className="mt-4 space-y-2 list-none p-0">
                   {draft.data.members.map((m) => (
                     <li key={m.address} className="flex flex-wrap items-center gap-2 justify-between border border-line rounded p-3">

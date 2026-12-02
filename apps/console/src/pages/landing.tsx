@@ -135,7 +135,7 @@ export function Landing() {
           <p className="mt-3"><Link to="/try" className="underline">Try the same checks in your browser</Link></p>
         </div>
         <div>
-          <pre className="log-line bg-raised border border-line rounded p-4 overflow-x-auto m-0" aria-label="Device log excerpt">{`W (1503) kiln: REFUSED E_QUORUM have=1 need=2 — no bytes written
+          <pre tabIndex={0} className="log-line bg-raised border border-line rounded p-4 overflow-x-auto m-0" aria-label="Device log excerpt">{`W (1503) kiln: REFUSED E_QUORUM have=1 need=2 — no bytes written
 I (33693) kiln: offer 1.4.2 counter=2 approvals=2 payload=plain
 I (33693) kiln: quorum OK signers=2 verify_ms=3 (emulated)
 I (36263) kiln: download 572576/572576 bytes sha256 OK
@@ -168,7 +168,7 @@ I (20015) kiln: self-test OK — marked valid`}</pre>
         <h2 className="text-2xl sm:text-3xl font-semibold">For developers</h2>
         <p className="text-muted mt-2 max-w-[60ch]">Everything is open source (Apache-2.0). These commands are the ones the repository's tests run.</p>
         <div className="grid gap-4 md:grid-cols-2 mt-6">
-          <pre className="log-line bg-raised border border-line rounded p-4 overflow-x-auto m-0">{`./scripts/build-firmware.sh      # ESP-IDF v6.0.3 image
+          <pre tabIndex={0} className="log-line bg-raised border border-line rounded p-4 overflow-x-auto m-0">{`./scripts/build-firmware.sh      # ESP-IDF v6.0.3 image
 pnpm test                          # TS, service, WASM
 cd contracts && forge test         # Solidity: unit, fuzz, invariants
 make -C firmware/components/kiln_core/test test   # C core under ASan/UBSan`}</pre>
