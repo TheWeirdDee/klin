@@ -20,7 +20,7 @@ Category: Post-Quantum dApp, QoreChain Developer Fest. Licence: Apache-2.0. Netw
 | ESP32-C3 firmware in Espressif QEMU, real UART log                           | Done, `evidence/qemu/`                                                                                      |
 | Console (landing, `/try` virtual device, fleets, releases, verify, evidence) | Done, Playwright + axe pass                                                                                 |
 | Deployment to QoreChain diana, live loop                                     | Done: registry `0x2f7a147e676c0b983e64bcde0a49d69b418eb81e`, real hashes in `docs/EVIDENCE.md` rows 8 to 11 |
-| **QCAI audit**                                                               | Stage 1 done (75/100, 5 findings, each answered in `docs/AUDIT.md`); Stage 2 not run yet                    |
+| **QCAI audit**                                                               | Stage 1 (75/100) and Stage 2 (72/100) done; every finding answered in `docs/AUDIT.md`                       |
 | Real ESP32 hardware run                                                      | Not done. Only QEMU emulation, labelled as such                                                             |
 | Public hosting, video, submission form                                       | Not done                                                                                                    |
 

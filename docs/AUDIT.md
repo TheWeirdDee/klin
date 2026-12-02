@@ -6,7 +6,7 @@ security audit.
 | Stage | Report                                                                                       | Setting                 | Result                                                                                 |
 | ----- | -------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
 | 1     | [`audit/2026-12-02-qcai-stage1.pdf`](audit/2026-12-02-qcai-stage1.pdf), generated 2 Dec 2026 | Ethereum (EVM/Solidity) | Score 75/100, risk MEDIUM, 5 findings, quantum readiness "not scored for this setting" |
-| 2     | Not run yet                                                                                  | same setting            | —                                                                                      |
+| 2     | [`audit/2026-12-02-qcai-stage2.pdf`](audit/2026-12-02-qcai-stage2.pdf), generated 2 Dec 2026 | Ethereum (EVM/Solidity) | Score 72/100, risk MEDIUM, 5 findings, quantum readiness "not scored for this setting" |
 
 **What was audited:** [`audit/KilnRegistry.flat.sol`](audit/KilnRegistry.flat.sol), which joins the four files in
 `contracts/src` (`KilnTypes`, `PqcPrecompiles`, `KilnStatements`, `KilnRegistry`) taken at commit `dc9497d`. `contracts/src`
@@ -103,6 +103,25 @@ invariant tests in `Invariant.t.sol`. They run against precompile test doubles
 
 ## Stage 2
 
-To run Stage 2: open the Contract Auditor with the same **Ethereum (EVM/Solidity)** setting, paste
-`docs/audit/KilnRegistry.flat.sol` unchanged, and save the report as `docs/audit/2026-12-02-qcai-stage2.pdf`. The
-source is the same because no Stage 1 finding needed a contract change.
+Stage 2 ran with the same **Ethereum (EVM/Solidity)** setting, on the same flattened source. That source was unchanged
+because no Stage 1 finding needed a contract change. It scored 72/100 (Stage 1: 75) and reported five findings. Four
+are the same as in Stage 1, and the answers above still apply:
+
+| Stage 2 finding                              | Severity | Same as Stage 1                    | Status                                                       |
+| -------------------------------------------- | -------- | ---------------------------------- | ------------------------------------------------------------ |
+| Missing access control on critical functions | HIGH     | #1                                 | False positive by design (signature-based authority, see #1) |
+| Potential overflow in counter handling       | MEDIUM   | #2                                 | False positive (checked 0.8 arithmetic, bounded counters)    |
+| Unchecked precompile return values           | MEDIUM   | #3                                 | False positive (fail-closed wrappers, four tests)            |
+| Potential front-running in release approval  | LOW      | #5 (was INFO, "No MEV protection") | Not applicable; see below                                    |
+| Unbounded loop in quorum verification        | LOW      | #4                                 | False positive (at most `n + 1 ≤ 8` iterations)              |
+
+**Front-running in release approval.** An approval transaction carries a maintainer's ML-DSA-87 signature over a public
+release statement. There is nothing confidential to learn early, because the statement and its image hash are already
+public when the release is proposed. Someone who copies a pending approval can only submit the same approval for the
+same member. The registry records it once, since the approval bitmap rejects a second copy (`DuplicateSigner`), and
+the outcome is identical. The order of approvals cannot change the result: a release becomes Ready exactly when `k`
+distinct members have approved (`test_C14_releaseReadyEmittedExactlyAtThreshold`, `testFuzz_C51_approvalOrders`). A
+time lock would only delay legitimate releases and revocations.
+
+The score went from 75 to 72 on identical source. The report text shows the auditor's wording changed between runs, and
+the code did not. The QoreChain FAQ notes that jurors score by hand and that a lower Stage 2 score is not bad by itself.
