@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ApiError, shortHash } from "./lib";
@@ -156,6 +156,10 @@ export function Page({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  // Each console page gets its own browser-tab title; the landing page keeps the one in index.html.
+  useEffect(() => {
+    document.title = `${title} · Kiln`;
+  }, [title]);
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">

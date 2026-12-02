@@ -332,6 +332,7 @@ void sha256Hex;
 interface Detail {
   counter: number;
   version: string;
+  project: string;
   status: string;
   setVersion: number;
   currentSetVersion: number;
@@ -461,7 +462,7 @@ export function ReleaseDetail() {
   const count = d?.approvals.filter((a) => a.state === "onchain").length ?? 0;
   return (
     <Page
-      title={d ? d.version : "Release"}
+      title={d ? `${d.project} ${d.version}` : "Release"}
       sub={
         d ? (
           <>
