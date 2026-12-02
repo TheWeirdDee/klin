@@ -70,7 +70,7 @@ export function Mono({ value, n = 8, full = false }: { value: string; n?: number
 export function Code({ children, copy }: { children: string; copy?: boolean }) {
   return (
     <div className="flex items-start gap-3 bg-raised border border-line rounded p-3">
-      <pre className="mono whitespace-pre-wrap break-all flex-1 m-0 text-sm">{children}</pre>
+      <pre tabIndex={0} className="mono whitespace-pre-wrap break-all flex-1 m-0 text-sm">{children}</pre>
       {copy !== false && <CopyButton text={children} />}
     </div>
   );

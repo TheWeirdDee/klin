@@ -109,7 +109,7 @@ export function NewReleasePage() {
         <Panel title="What maintainers will sign">
           {!stmt ? <p className="text-muted">The exact statement text appears here after you upload an image. Every maintainer signs this text, byte for byte.</p> : (
             <>
-              <pre className="log-line bg-raised border border-line rounded p-3 overflow-x-auto m-0" data-testid="statement">{stmt}</pre>
+              <pre tabIndex={0} className="log-line bg-raised border border-line rounded p-3 overflow-x-auto m-0" data-testid="statement">{stmt}</pre>
               {err && <p role="alert" className="text-bad mt-3">{err}</p>}
               <div className="mt-4"><Button disabled={busy} onClick={() => void approve()}>{busy ? "Waiting for QoreX…" : "Approve and propose"}</Button></div>
               <p className="text-sm text-muted mt-2">Your approval proposes the release on QoreChain. Other maintainers approve the same statement.</p>
@@ -200,7 +200,7 @@ export function ReleaseDetail() {
                 ? <Button className="mt-4" disabled={busy} onClick={() => void doApprove()}>{busy ? "Waiting for QoreX…" : "Approve in QoreX"}</Button>
                 : !session ? <Button className="mt-4" onClick={() => void connect()}>Connect QoreX to approve</Button> : isMember ? <p className="mt-3 text-sm text-muted">Already approved</p> : <p className="mt-3 text-sm text-muted">Your account is not a maintainer of this fleet.</p>)}
             </Panel>
-            <Panel title="Exact text each maintainer signs"><pre className="log-line bg-raised border border-line rounded p-3 overflow-x-auto m-0">{d.statement}</pre></Panel>
+            <Panel title="Exact text each maintainer signs"><pre tabIndex={0} className="log-line bg-raised border border-line rounded p-3 overflow-x-auto m-0">{d.statement}</pre></Panel>
           </div>
           <div className="space-y-6">
             <Panel title="Rollout">
@@ -225,7 +225,7 @@ export function ReleaseDetail() {
       <Modal open={revoke} onOpenChange={setRevoke} title={`Revoke ${d?.version ?? "this release"}?`} description={`Devices that haven't installed it will refuse it. Devices already running it keep running it until a newer release is approved — they never go back to an older version. Needs ${d?.threshold ?? 2} maintainer signatures.`}>
         <Field id="why" label="Reason"><input id="why" className={inputCls} value={reason} onChange={(e) => { setReason(e.target.value); setRdata(""); }} /></Field>
         {!rdata && <Button className="mt-3" variant="secondary" onClick={() => void prepRevoke()}>Show the text to sign</Button>}
-        {rdata && <pre className="log-line bg-bg border border-line rounded p-3 overflow-x-auto mt-3 m-0">{rdata}</pre>}
+        {rdata && <pre tabIndex={0} className="log-line bg-bg border border-line rounded p-3 overflow-x-auto mt-3 m-0">{rdata}</pre>}
         {msg && !msg.ok && <p role="alert" className="text-bad mt-2">{msg.text}</p>}
         <div className="flex gap-2 mt-4 flex-wrap">{session ? <Button variant="danger" disabled={!rdata || busy} onClick={() => void signRevoke()}>{busy ? "Waiting for QoreX…" : "Sign revocation"}</Button> : <Button onClick={() => void connect()}>Connect QoreX</Button>}<Button variant="secondary" onClick={() => setRevoke(false)}>Cancel</Button></div>
       </Modal>
@@ -272,7 +272,7 @@ export function ApprovePage() {
       {q.isError && <ErrorBox error={q.error} retry={() => void q.refetch()} />}
       {d && (
         <div className="max-w-3xl space-y-4">
-          <Panel title="Exact text you sign"><pre className="log-line bg-raised border border-line rounded p-3 overflow-x-auto m-0">{d.statement}</pre></Panel>
+          <Panel title="Exact text you sign"><pre tabIndex={0} className="log-line bg-raised border border-line rounded p-3 overflow-x-auto m-0">{d.statement}</pre></Panel>
           {d.status === "revoked" && <Banner tone="bad">This release was revoked. It can't be approved.</Banner>}
           {d.status === "stale" && <Banner>The maintainer set changed. Open the release page to re-approve under set v{d.currentSetVersion}.</Banner>}
           {drift && <Banner tone="bad">Key changed on QoreChain — not approved by your quorum yet. Your approvals are refused until the maintainer set is updated.</Banner>}

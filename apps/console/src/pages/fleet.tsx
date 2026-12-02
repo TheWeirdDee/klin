@@ -114,7 +114,7 @@ export function MaintainersPage() {
       <Modal open={modal !== null} onOpenChange={(o) => !o && setModal(null)} title={modal === "pause" ? `Pause ${fl.data?.name ?? "the fleet"}?` : `Resume ${fl.data?.name ?? "the fleet"}?`}
         description={modal === "pause" ? `Devices stop installing anything until ${d?.threshold ?? 2} maintainers resume. Any one maintainer can pause.` : `Resuming needs ${d?.threshold ?? 2} maintainer signatures.`}>
         <p className="font-medium mb-2">The exact text you sign</p>
-        <pre className="log-line bg-bg border border-line rounded p-3 overflow-x-auto max-h-48 m-0">{data || "Loading the statement…"}</pre>
+        <pre tabIndex={0} className="log-line bg-bg border border-line rounded p-3 overflow-x-auto max-h-48 m-0">{data || "Loading the statement…"}</pre>
         {msg && !msg.ok && <p role="alert" className="text-bad mt-3">{msg.text}</p>}
         <div className="flex gap-2 mt-4 flex-wrap">
           {session ? <Button variant={modal === "pause" ? "danger" : "primary"} disabled={!data || busy} onClick={() => void submit()}>{busy ? "Waiting for QoreX…" : modal === "pause" ? "Sign pause" : "Sign resume"}</Button> : <Button onClick={() => void connect()}>Connect QoreX</Button>}
@@ -183,7 +183,7 @@ export function ChangeMembersPage() {
             {d && (
               <>
                 <p>The current quorum ({d.need.old} of {cur.members.length}) and the new quorum ({d.need.new} of {d.members.length}) must both sign. Devices accept the new set because the old quorum signed it — no reflash.</p>
-                <pre className="log-line bg-raised border border-line rounded p-3 overflow-x-auto max-h-56 mt-3 m-0">{d.data}</pre>
+                <pre tabIndex={0} className="log-line bg-raised border border-line rounded p-3 overflow-x-auto max-h-56 mt-3 m-0">{d.data}</pre>
                 <p className="mt-3 text-sm">Old set: {oldSigned} of {d.need.old} signed · New set: {newSigned} of {d.need.new} signed</p>
                 <div className="mt-3 flex gap-2 flex-wrap"><Button variant="secondary" disabled={busy} onClick={() => void signIt()}>Sign in QoreX</Button><Button disabled={busy || oldSigned < d.need.old || newSigned < d.need.new} onClick={() => void relay()}>Apply the new set on QoreChain</Button></div>
               </>
