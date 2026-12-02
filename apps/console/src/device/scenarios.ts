@@ -202,7 +202,38 @@ export function available(demo: DemoData): Record<ScenarioId, string | null> {
   };
 }
 
+// One scenario at a time per device: the scenarios change the virtual device's counter for their setup, so two running
+// at once would see each other's temporary state.
+const busy = new WeakSet<DeviceClient>();
+const ATTACKS: ReadonlySet<ScenarioId> = new Set([
+  "one-signature",
+  "modified-byte",
+  "older",
+  "revoked",
+  "replay",
+]);
+
 export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Promise<Outcome> {
+  if (busy.has(d)) throw new Error("Another check is still running on this device.");
+  busy.add(d);
+  try {
+    const o = await runOne(id, d, demo);
+    // An attack the device accepted is a failed security test, never a pass.
+    if (ATTACKS.has(id) && (o.installed || o.code === "OK")) {
+      return {
+        ...o,
+        line: `SECURITY TEST FAILED — the device accepted the ${id} attack`,
+        reason: "the device accepted an input it must refuse",
+        explain: "This attack should have been refused. Please report it: it means the verifier is broken.",
+      };
+    }
+    return o;
+  } finally {
+    busy.delete(d);
+  }
+}
+
+async function runOne(id: ScenarioId, d: DeviceClient, demo: DemoData): Promise<Outcome> {
   const t0 = performance.now();
   const steps: string[] = [];
   const state = async () => (await d.state()) as { installedCounter: number };
@@ -223,6 +254,31 @@ export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Prom
       ms: Math.round(performance.now() - t0),
     };
   };
+  // Test setup for the attack scenarios: each checks one property. If the device already runs the release under test,
+  // the counter check would refuse first (E_ROLLBACK) and hide that property, so the virtual device is put just below
+  // it for the check. This is a test harness step, not something real firmware does; it is shown in the log, and the
+  // device's real counter is restored afterwards even if the download, the worker or the check fails.
+  const below = async <T>(counter: number, fn: (before: number) => Promise<T>): Promise<T> => {
+    const before = (await state()).installedCounter;
+    const lowered = before >= counter;
+    if (lowered) {
+      await d.setInstalled(counter - 1);
+      steps.push(
+        `Test setup: device counter set to ${counter - 1} for this check, so the counter doesn't decide it`,
+      );
+    }
+    const restore = () => (lowered ? d.setInstalled(before) : Promise.resolve());
+    let result: T;
+    try {
+      result = await fn(before);
+    } catch (e) {
+      // Restore, but don't let a restore error (e.g. the worker is gone) hide the original one.
+      await restore().catch(() => undefined);
+      throw e;
+    }
+    await restore();
+    return result;
+  };
   const ready = readyOnes(demo);
   const latest = ready[0];
 
@@ -231,26 +287,23 @@ export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Prom
     steps.push(`Applied fleet status seq ${newest.seq}`);
     const code = await d.verifyBeacon(enc.encode(older.data), b64ToBytes(older.sig), older.revoked, nowSec());
     steps.push(`Replayed fleet status seq ${older.seq}`);
-    return done(code === "OK" ? "E_BEACON_REPLAY" : code);
+    return done(code);
   }
   if (id === "revoked") {
     const rev = demo.releases.filter((r) => r.status === "revoked").sort((a, b) => b.counter - a.counter)[0]!;
-    const before = (await state()).installedCounter;
-    if (before >= rev.counter) {
-      await d.setInstalled(rev.counter - 1);
-      steps.push(`Device had not installed ${rev.version} yet (counter ${rev.counter - 1})`);
-    }
-    steps.push(`Offered ${rev.version} (counter ${rev.counter}) with its ${rev.approvals.length} approvals`);
-    const v = await d.acceptRelease(enc.encode(rev.data), sigs(rev.approvals), nowSec());
-    await d.setInstalled(before);
-    return done(v.code, { version: rev.version, counter: rev.counter });
+    return below(rev.counter, async () => {
+      steps.push(
+        `Offered ${rev.version} (counter ${rev.counter}) with its ${rev.approvals.length} approvals`,
+      );
+      const v = await d.acceptRelease(enc.encode(rev.data), sigs(rev.approvals), nowSec());
+      return done(v.code, { version: rev.version, counter: rev.counter });
+    });
   }
   if (!latest) return done("E_PARSE");
   if (id === "older") {
     if ((await state()).installedCounter < latest.counter) {
       const v0 = await d.acceptRelease(enc.encode(latest.data), sigs(latest.approvals), nowSec());
-      if (v0.code === "OK") {
-        await d.checkImage(await fetchImage(latest));
+      if (v0.code === "OK" && (await d.checkImage(await fetchImage(latest))) === "OK") {
         await d.install();
         steps.push(`Installed ${latest.version} first so the device is current`);
       }
@@ -261,51 +314,46 @@ export async function run(id: ScenarioId, d: DeviceClient, demo: DemoData): Prom
     const v = await d.acceptRelease(enc.encode(older.data), sigs(older.approvals), nowSec());
     return done(v.code, { counter: older.counter, running });
   }
-  // Attack scenarios check one property each. If the device already runs this release, the counter check would refuse
-  // first (E_ROLLBACK) and hide the property under test, so put the virtual device just below it for the check and
-  // restore its real state afterwards. The step is shown in the log.
-  const below = async (counter: number): Promise<number> => {
-    const before = (await state()).installedCounter;
-    if (before >= counter) {
-      await d.setInstalled(counter - 1);
-      steps.push(`Device set to counter ${counter - 1} for this check, so the counter doesn't decide it`);
-    }
-    return before;
-  };
   if (id === "one-signature") {
-    const before = await below(latest.counter);
-    const only = [...latest.approvals].sort((a, b) => b.idx - a.idx)[0]!;
-    steps.push(
-      `Offered ${latest.version} with only the signature of ${demo.memberNames[only.address.toLowerCase()] ?? only.address.slice(0, 10)}`,
-    );
-    const v = await d.acceptRelease(enc.encode(latest.data), sigs([only]), nowSec());
-    await d.setInstalled(before);
-    return done(v.code, { have: v.have, need: v.need, counter: latest.counter, running: before });
+    return below(latest.counter, async (before) => {
+      const only = [...latest.approvals].sort((a, b) => b.idx - a.idx)[0]!;
+      steps.push(
+        `Offered ${latest.version} with only the signature of ${demo.memberNames[only.address.toLowerCase()] ?? only.address.slice(0, 10)}`,
+      );
+      const v = await d.acceptRelease(enc.encode(latest.data), sigs([only]), nowSec());
+      return done(v.code, { have: v.have, need: v.need, counter: latest.counter, running: before });
+    });
   }
-  // approved / modified-byte: quorum first, then the real artifact
-  const restore = id === "modified-byte" ? await below(latest.counter) : undefined;
+  if (id === "modified-byte") {
+    return below(latest.counter, async () => {
+      steps.push(
+        `Offered ${latest.version} (counter ${latest.counter}) with ${latest.approvals.length} approvals`,
+      );
+      const v = await d.acceptRelease(enc.encode(latest.data), sigs(latest.approvals), nowSec());
+      if (v.code !== "OK") return done(v.code, { counter: latest.counter, have: v.have, need: v.need });
+      steps.push(`Quorum verified in ${Math.max(1, Math.round(d.lastMs))} ms (browser WebAssembly)`);
+      const img = (await fetchImage(latest)).slice();
+      steps.push(`Downloaded ${img.length} bytes of the real image`);
+      const mid = Math.floor(img.length / 2);
+      img[mid] = (img[mid] ?? 0) ^ 1;
+      steps.push("Changed one byte");
+      // The tampered image is only hashed, never installed: the counter is restored whatever the verdict.
+      return done(await d.checkImage(img));
+    });
+  }
+  // approved: the real flow, no test setup.
   const running = (await state()).installedCounter;
   steps.push(
     `Offered ${latest.version} (counter ${latest.counter}) with ${latest.approvals.length} approvals`,
   );
   const v = await d.acceptRelease(enc.encode(latest.data), sigs(latest.approvals), nowSec());
-  if (v.code !== "OK") {
-    if (restore !== undefined) await d.setInstalled(restore);
-    return done(v.code, { counter: latest.counter, running, have: v.have, need: v.need });
-  }
+  if (v.code !== "OK") return done(v.code, { counter: latest.counter, running, have: v.have, need: v.need });
   steps.push(`Quorum verified in ${Math.max(1, Math.round(d.lastMs))} ms (browser WebAssembly)`);
-  let img = await fetchImage(latest);
+  const img = await fetchImage(latest);
   steps.push(`Downloaded ${img.length} bytes of the real image`);
-  if (id === "modified-byte") {
-    img = img.slice();
-    img[Math.floor(img.length / 2)] = (img[Math.floor(img.length / 2)] ?? 0) ^ 1;
-    steps.push("Changed one byte");
-  }
   const h = await d.checkImage(img);
-  if (restore !== undefined) await d.setInstalled(restore);
   if (h !== "OK") return done(h);
   const c = await d.install();
   steps.push("Hash matched; counter advanced");
   return done("OK", { version: latest.version, counter: c }, true);
 }
-void toHex;

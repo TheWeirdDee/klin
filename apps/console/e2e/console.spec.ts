@@ -102,3 +102,41 @@ for (const scheme of ["light", "dark"] as const) {
     await ctx.close();
   });
 }
+
+test("/try: reversed order, reload and a failed download keep each verdict and the device state", async ({
+  page,
+}) => {
+  await settle(page, "/try");
+  await page.getByRole("button", { name: "Reset device" }).click();
+  await page.waitForSelector("text=Reset device");
+  const counter = async () =>
+    Number(/counter (\d+)/.exec(await page.locator("text=pond-sensor-07").innerText())?.[1]);
+  const click = async (name: string | RegExp) => {
+    const btn = page.getByRole("button", { name });
+    await expect(btn).toBeEnabled({ timeout: 30_000 });
+    await btn.click();
+    await expect(btn).toBeEnabled({ timeout: 30_000 });
+  };
+  await click("Install the approved release");
+  const installed = await counter();
+  await page.reload();
+  await settle(page, "/try");
+  expect(await counter()).toBe(installed);
+  for (const b of [
+    "Replay an old fleet status",
+    "Install a revoked release",
+    "Install a copy with one byte changed",
+    /Install with only/,
+  ])
+    await click(b);
+  const log = (await page.locator("ol li .mono").allTextContents()).join("\n");
+  for (const code of ["E_BEACON_REPLAY", "E_REVOKED", "E_HASH", "E_QUORUM"])
+    expect(log, code).toContain(code);
+  expect(log).not.toMatch(/SECURITY TEST FAILED/);
+  expect(await counter()).toBe(installed);
+  // The firmware download fails mid-check: the error is shown and the counter is back where it was.
+  await page.route("**/artifacts/**", (r) => r.abort());
+  await click("Install a copy with one byte changed");
+  await expect(page.locator("ol li").first()).toContainText("ERROR");
+  expect(await counter()).toBe(installed);
+});

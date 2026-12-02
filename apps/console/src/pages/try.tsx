@@ -41,6 +41,8 @@ export function TryPage() {
   const dev = useRef<DeviceClient | null>(null);
   const [load, setLoad] = useState<Load>({ s: "loading" });
   const [running, setRunning] = useState<ScenarioId | null>(null);
+  // Set synchronously, so a double click can't start a second check before React re-renders.
+  const lock = useRef(false);
   const [log, setLog] = useState<LogRow[]>([]);
   const [status, setStatus] = useState<{ version: string; counter: number } | null>(null);
   const [live, setLive] = useState("");
@@ -76,6 +78,7 @@ export function TryPage() {
   }, [boot]);
 
   const reset = async () => {
+    if (lock.current) return;
     store.del("kiln.try.v1");
     setLog([]);
     setLive("Device reset to its factory state.");
@@ -83,7 +86,8 @@ export function TryPage() {
   };
 
   const go = async (id: ScenarioId) => {
-    if (load.s !== "ready" || !dev.current || running) return;
+    if (load.s !== "ready" || !dev.current || lock.current) return;
+    lock.current = true;
     setRunning(id);
     setLive("Device is checking signatures…");
     try {
@@ -93,10 +97,14 @@ export function TryPage() {
       setLive(`${o.line}`);
       const st = (await dev.current.state()) as { installedCounter: number };
       setStatus({
-        version: o.installed ? "updated image" : (status?.version ?? "factory image"),
+        version:
+          o.installed || st.installedCounter !== status?.counter
+            ? "updated image"
+            : (status?.version ?? "factory image"),
         counter: st.installedCounter,
       });
-      if (o.installed) store.set("kiln.try.v1", String(st.installedCounter));
+      // Keep the counter the device really ends at ("older" can install the latest release first).
+      if (st.installedCounter !== status?.counter) store.set("kiln.try.v1", String(st.installedCounter));
     } catch (e) {
       setLive("The check could not run.");
       setLog((l) => [
@@ -116,6 +124,7 @@ export function TryPage() {
         ...l,
       ]);
     } finally {
+      lock.current = false;
       setRunning(null);
     }
   };
@@ -211,7 +220,12 @@ export function TryPage() {
                 </div>
               );
             })}
-            <Button variant="ghost" className="w-full justify-start" onClick={() => void reset()}>
+            <Button
+              variant="ghost"
+              className="w-full justify-start"
+              disabled={!!running}
+              onClick={() => void reset()}
+            >
               Reset device
             </Button>
           </fieldset>

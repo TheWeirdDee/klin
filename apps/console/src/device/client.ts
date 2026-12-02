@@ -48,7 +48,11 @@ export class DeviceClient {
   verifyStatementSig = (chain: string, data: Uint8Array, sig: Uint8Array, pk: Uint8Array) =>
     this.call<boolean>("verifyStatementSig", chain, data, sig, pk);
   canonicalType = (data: Uint8Array) => this.call<string | null>("canonicalType", data);
+  /** Stops the worker. Calls still waiting reject, so a scenario's cleanup runs instead of hanging. */
   dispose(): void {
     this.w?.terminate();
+    this.w = null;
+    for (const p of this.pending.values()) p.err(new Error("device-reset"));
+    this.pending.clear();
   }
 }
